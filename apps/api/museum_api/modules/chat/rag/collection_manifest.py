@@ -3,9 +3,7 @@
 import hashlib
 import json
 import os
-import shutil
 import time
-import uuid
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
@@ -16,7 +14,6 @@ from museum_api.core.paths import VECTOR_STORE_DIR
 CHROMA_V3_ROOT = VECTOR_STORE_DIR / "chroma_v3"
 BUILDS_DIR = CHROMA_V3_ROOT / "builds"
 ACTIVE_MANIFEST_PATH = CHROMA_V3_ROOT / "active.json"
-RUNTIME_CHROMA_V3_ROOT = Path("/tmp/chroma_v3")
 COLLECTION_V3_NAME = "dong_son_knowledge_v3"
 PIPELINE_VERSION = "knowledge-v3"
 METADATA_SCHEMA_VERSION = 1
@@ -25,16 +22,6 @@ CHUNKER_VERSION = "semantic-units-v2"
 
 class CollectionManifestError(Exception):
     pass
-
-
-def _remove_path(path):
-    """Remove one known build/runtime path without following directory symlinks."""
-
-    path = Path(path)
-    if path.is_symlink() or (path.exists() and not path.is_dir()):
-        path.unlink()
-    elif path.exists():
-        shutil.rmtree(path)
 
 
 def _try_lock(handle):
@@ -427,44 +414,6 @@ def activate_manifest(manifest):
     os.replace(temporary, ACTIVE_MANIFEST_PATH)
 
 
-def runtime_build_dir(manifest):
-    source = resolve_build_dir(manifest)
-    if not os.environ.get("VERCEL"):
-        return verify_collection_build(manifest, source)
-
-    target = RUNTIME_CHROMA_V3_ROOT / manifest["fingerprint"]
-    lock_path = RUNTIME_CHROMA_V3_ROOT / ".locks" / f"{manifest['fingerprint']}.lock"
-    RUNTIME_CHROMA_V3_ROOT.mkdir(parents=True, exist_ok=True)
-    with exclusive_file_lock(lock_path, timeout=60.0):
-        if target.exists():
-            try:
-                return verify_collection_build(manifest, target)
-            except CollectionManifestError:
-                # A previous cold start may have died while using the old
-                # direct-copy implementation. Under the fingerprint lock this
-                # target is safe to replace.
-                _remove_path(target)
-
-        for stale in RUNTIME_CHROMA_V3_ROOT.glob(
-            f".{manifest['fingerprint']}.*.staging"
-        ):
-            _remove_path(stale)
-
-        staging = RUNTIME_CHROMA_V3_ROOT / (
-            f".{manifest['fingerprint']}.{os.getpid()}.{uuid.uuid4().hex}.staging"
-        )
-        try:
-            shutil.copytree(source, staging)
-            verify_collection_build(manifest, staging)
-            # target does not exist while this fingerprint lock is held, so
-            # the directory rename publishes a fully verified snapshot.
-            os.replace(staging, target)
-            return verify_collection_build(manifest, target)
-        finally:
-            if staging.exists():
-                _remove_path(staging)
-
-
 def get_knowledge_status(check_source=True, config_name=None):
     active = load_active_manifest(required=False)
     if not active:
@@ -492,7 +441,7 @@ def get_knowledge_status(check_source=True, config_name=None):
         "in_sync": None,
     }
     try:
-        runtime_build_dir(active)
+        verify_collection_build(active)
     except CollectionManifestError as error:
         status.update({"ready": False, "in_sync": False, "message": str(error)})
 

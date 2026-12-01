@@ -209,7 +209,7 @@ python scripts/ingest_knowledge_v3.py --config balanced
 
 Gemini free tier giới hạn số embedding theo phút. Embedding của knowledge công khai được cache cục bộ theo model, task type và checksum; khi tài liệu thay đổi, build mới chỉ gọi API cho semantic chunks chưa có trong cache. Câu hỏi người dùng thật không được lưu vào cache. Query runtime dùng một key, một lần gọi và timeout mặc định 5 giây; ingest mặc định không retry, có thể chủ động tăng `RAG_DOCUMENT_EMBEDDING_ATTEMPTS` khi chấp nhận chờ quota.
 
-Mỗi build V3 nằm tại `apps/api/vector_store/chroma_v3/builds/<fingerprint>`. Backend chỉ đọc build trong `active.json`; pointer này được thay nguyên tử sau khi deep-check manifest, metadata và số chunk, nên ingest lỗi không làm hỏng bản đang chạy. Writer cùng fingerprint dùng khóa độc quyền liên tiến trình; trên Vercel, build được copy qua staging, xác minh rồi mới đổi tên nguyên tử trong `/tmp`.
+Mỗi build V3 nằm tại `apps/api/vector_store/chroma_v3/builds/<fingerprint>`. Backend kiểm tra và mở build mà `active.json` trỏ tới. Ingest thay con trỏ này bằng một thao tác nguyên tử sau khi kiểm tra manifest, metadata và số chunk. Các tiến trình ingest cùng fingerprint dùng khóa độc quyền.
 
 Kiểm tra collection active có khớp toàn bộ fingerprint mong muốn hay không. Fingerprint bao gồm corpus, chunk config/chunker và embedding model/dimension, không chỉ nội dung Markdown:
 
@@ -223,7 +223,7 @@ Tự ingest khi `knowledge/**/*.md` thay đổi trong môi trường phát tri�
 python scripts/ingest_knowledge_v3.py --watch --interval 5
 ```
 
-Không chạy watcher bên trong Flask/Vercel. Với production, chạy `--check` và ingest ở CI/build để tránh timeout hoặc nhiều process cùng ghi Chroma. V2 vẫn nằm ở `apps/api/vector_store/chroma_v2`; có thể rollback mà không trộn vector:
+Chạy watcher riêng với tiến trình Flask. Với production, chạy `--check` và ingest ở CI/build để tránh timeout hoặc nhiều process cùng ghi Chroma. Có thể rollback sang collection ở `apps/api/vector_store/chroma_v2` bằng biến môi trường sau.
 
 ```env
 RAG_RETRIEVAL_VERSION=v2
@@ -469,7 +469,7 @@ python evaluation/rag/run_rag_eval.py --validate-only
 python evaluation/rag/benchmark_chunking.py --top-k 5 --output "$env:TEMP/chunking-benchmark-v3.json"
 ```
 
-Workflow [Backend quality](.github/workflows/backend-quality.yml) tự chạy các kiểm tra offline khi mã API hoặc bộ đánh giá thay đổi. Xem [đường dẫn và cấu hình triển khai](docs/operations/deployment.md) để đặt web root và Vercel Root Directory đúng thư mục.
+Workflow [Backend quality](.github/workflows/backend-quality.yml) tự chạy các kiểm tra offline khi mã API hoặc bộ đánh giá thay đổi. Xem [hướng dẫn triển khai](docs/operations/deployment.md) để đặt web root và thư mục chạy Flask.
 
 ## Lỗi thường gặp
 

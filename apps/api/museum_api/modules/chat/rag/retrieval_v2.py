@@ -1,7 +1,3 @@
-import os
-import shutil
-from pathlib import Path
-
 from museum_api.core.paths import VECTOR_STORE_DIR
 from museum_api.infrastructure.ai.gemini_embeddings import EmbeddingError, GeminiEmbeddingFunction
 from museum_api.modules.chat.rag.hybrid_retrieval import (
@@ -24,15 +20,6 @@ class RagV2Error(Exception):
     pass
 
 
-def _runtime_chroma_dir():
-    if not os.environ.get("VERCEL"):
-        return CHROMA_V2_DIR
-    tmp_dir = Path("/tmp/chroma_v2")
-    if not tmp_dir.exists():
-        shutil.copytree(str(CHROMA_V2_DIR), str(tmp_dir))
-    return tmp_dir
-
-
 def get_v2_collection():
     global _COLLECTION_CACHE
     if _COLLECTION_CACHE is not None:
@@ -47,7 +34,7 @@ def get_v2_collection():
         raise RagV2Error("Thiếu chromadb. Hãy cài requirements.txt") from error
 
     try:
-        client = chromadb.PersistentClient(path=str(_runtime_chroma_dir()))
+        client = chromadb.PersistentClient(path=str(CHROMA_V2_DIR))
         _COLLECTION_CACHE = client.get_collection(
             name=COLLECTION_V2_NAME,
             embedding_function=GeminiEmbeddingFunction(),

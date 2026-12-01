@@ -52,7 +52,7 @@ def create_app(settings=None):
     return application
 
 
-# WSGI/Vercel entrypoint. Creating it does not require DATABASE_URL.
+# WSGI entrypoint. Creating it does not require DATABASE_URL.
 app = create_app()
 
 

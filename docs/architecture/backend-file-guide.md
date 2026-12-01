@@ -56,9 +56,8 @@ POST /api/v1/chat/ask
 |---|---|---|
 | `.env` | Chứa cấu hình bí mật/cục bộ như URL database, JWT secret, Gemini key, model và các ngưỡng RAG. File bị Git bỏ qua. | Sửa khi đổi môi trường chạy. Không gửi file này lên Git hoặc chia sẻ khóa thật. |
 | `.gitignore` | Quy định file nào trong apps/api không được Git theo dõi, ví dụ `.env`, cache Python và `node_modules`. | Sửa khi dự án sinh thêm file tạm hoặc file bí mật. |
-| `app.py` | Điểm vào Flask. Hàm `create_app()` tạo ứng dụng, cấu hình CORS, đăng ký các blueprint và cung cấp `/` cùng `/health`. Biến `app` được Vercel/WSGI sử dụng. File này không tự kết nối hay sửa database. | Sửa khi thêm một nhóm route mới, đổi cấu hình Flask chung hoặc thêm health check. Không đặt nghiệp vụ/SQL ở đây. |
+| `app.py` | Điểm vào Flask. Hàm `create_app()` tạo ứng dụng, cấu hình CORS, đăng ký các blueprint và cung cấp `/` cùng `/health`. Biến `app` là điểm vào WSGI. File này không tự kết nối hay sửa database. | Sửa khi thêm một nhóm route mới, đổi cấu hình Flask chung hoặc thêm health check. Không đặt nghiệp vụ/SQL ở đây. |
 | `requirements.txt` | Danh sách thư viện Python cần cài: Flask, CORS, JWT, bcrypt, PostgreSQL, ChromaDB, YAML… | Sửa khi thêm/bỏ package. Nên ghim phiên bản trước khi deploy production. |
-| `vercel.json` | Báo cho Vercel dùng `app.py` làm Python serverless entrypoint và chuyển mọi URL về ứng dụng Flask. | Sửa khi đổi nền tảng deploy hoặc đổi entrypoint. |
 | `docs/architecture/backend-architecture.md` | Ghi quy tắc phụ thuộc giữa route/controller/service/repository, ranh giới các module RAG, lệnh kiểm tra và nợ kỹ thuật. | Đọc trước khi refactor; cập nhật khi kiến trúc thay đổi. |
 | `docs/architecture/backend-file-guide.md` | Chính là tài liệu này: bản đồ giải thích từng file cho người đọc code. | Cập nhật khi thêm, xóa hoặc đổi trách nhiệm của file. |
 | `__pycache__/` và `*.pyc` | Bytecode Python sinh tự động để import nhanh hơn. Không phải mã nguồn. | Không sửa và không commit. Có thể xóa khi server đã dừng; Python sẽ tự tạo lại. |
@@ -142,7 +141,7 @@ Controller biết Flask request/response nhưng không nên chứa SQL hoặc ng
 | `infrastructure/ai/hash_embeddings.py` | Tạo vector hash cục bộ 384 chiều cho collection legacy. | Chỉ phục vụ ingest/search legacy, không phải embedding semantic hiện tại. |
 | `infrastructure/ai/embedding_cache.py` | Cache vector bằng SQLite theo checksum của text, model, dimension và task type; tách cache document với cache query đánh giá công khai. | Giảm số lần gọi embedding khi ingest/evaluate lại. |
 | `modules/chat/rag/knowledge_pipeline.py` | Đọc YAML frontmatter, kiểm tra metadata bắt buộc, phát hiện file rỗng/trùng, tách Markdown thành semantic units/chunks, giữ heading cha và tính checksum/fingerprint. | Là lõi xử lý `knowledge/**/*.md`; sửa rất cẩn thận vì ảnh hưởng toàn collection. |
-| `modules/chat/rag/collection_manifest.py` | Quản lý build V3 bất biến: khóa tiến trình, checksum chunk/vector, fingerprint, manifest, deep verification, kích hoạt `active.json`, copy an toàn trên Vercel và báo trạng thái đồng bộ. | Bảo đảm ingest lỗi không làm hỏng build đang phục vụ. |
+| `modules/chat/rag/collection_manifest.py` | Quản lý build V3 bất biến: khóa tiến trình, checksum chunk/vector, fingerprint, manifest, xác minh build, kích hoạt `active.json` và báo trạng thái đồng bộ. | Bảo đảm ingest lỗi không làm hỏng build đang phục vụ. |
 
 ### 7.5. Theo dõi chất lượng RAG
 
@@ -267,7 +266,7 @@ Nếu `--check` báo lệch, chỉ chạy build mới khi chấp nhận dùng em
 | `tests/test_knowledge_pipeline.py` | Frontmatter chặt chẽ, metadata, audit trùng/rỗng, semantic chunk, QA atomic, config chunk và fingerprint. |
 | `tests/test_rag_evaluation_and_feedback.py` | Dataset tối thiểu 100 câu, đáp án/nguồn, che dữ liệu nhạy cảm, hash ổn định, log ẩn danh và feedback. |
 | `tests/test_rag_v2.py` | Chuẩn hóa tiếng Việt, entity/intent, từ chối ngoài phạm vi, embedding normalize, tách collection và hybrid BM25/rerank. |
-| `tests/test_rag_v3.py` | Cache embedding, manifest/checksum/lock, Vercel staging, watcher, V3 routing/filter, Tân Long, source version snapshot và rollback. |
+| `tests/test_rag_v3.py` | Cache embedding, manifest/checksum/lock, watcher, V3 routing/filter, Tân Long, source version snapshot và rollback. |
 
 Chạy toàn bộ từ `apps/api`.
 
@@ -323,7 +322,7 @@ Quy tắc an toàn:
 | Đổi prompt/model sinh câu trả lời | `infrastructure/ai/gemini_generation.py` | `modules/chat/service.py`, test citation và đánh giá end-to-end. |
 | Sửa metadata/chunk knowledge | `modules/chat/rag/knowledge_pipeline.py` | manifest service, audit, benchmark và ingest V3. |
 | Sửa bảng database | `infrastructure/database/schema.sql` | repository/service liên quan; chạy `scripts/init_database.py`. |
-| Sửa deploy | `vercel.json`, environment của nền tảng | `app.py`, `core/settings.py`. |
+| Sửa triển khai | [Hướng dẫn triển khai](../operations/deployment.md) và biến môi trường | `app.py`, `core/settings.py`. |
 
 ## 17. Thứ tự đọc code dành cho người mới
 

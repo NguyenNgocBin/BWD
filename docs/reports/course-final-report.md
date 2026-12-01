@@ -32,7 +32,6 @@
 - **psycopg2-binary:** kết nối PostgreSQL/Supabase PostgreSQL.
 - **ChromaDB:** lưu vector store phục vụ chức năng chatbot RAG.
 - **Gemini API:** sinh câu trả lời cho AI Đông Sơn dựa trên kho tri thức đã truy xuất.
-- **Vercel Python Runtime:** dự án có file `vercel.json` để triển khai backend Flask lên Vercel.
 
 ### 3. Cơ sở dữ liệu và lưu trữ
 
@@ -189,5 +188,4 @@ Các bảng/view chính trong CSDL:
 
 - Dự án hiện không phải website bán hàng mà là website bảo tàng số/học tập tương tác về văn hóa Đông Sơn.
 - Một số chức năng cần backend và database hoạt động để sử dụng đầy đủ, ví dụ: đăng nhập, đăng ký, hồ sơ cá nhân, lưu phiên chơi và chatbot AI.
-- Frontend hiện có gọi backend đã triển khai tại `https://bwd-d6e2.vercel.app`.
 - Khi chạy local có thể mở frontend bằng web server tĩnh và chạy backend Flask riêng.

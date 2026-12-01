@@ -22,7 +22,6 @@ from museum_api.modules.chat.rag.collection_manifest import (
     embeddings_checksum,
     exclusive_file_lock,
     get_knowledge_status,
-    runtime_build_dir,
     verify_collection_build,
 )
 from museum_api.infrastructure.ai.embedding_cache import (
@@ -206,49 +205,17 @@ class ManifestTests(unittest.TestCase):
         }
         with (
             mock.patch.object(manifest_service, "load_active_manifest", return_value=active),
-            mock.patch.object(manifest_service, "runtime_build_dir"),
+            mock.patch.object(manifest_service, "verify_collection_build") as verify_build,
             mock.patch.object(
                 manifest_service, "desired_build_identity", return_value=desired
             ),
         ):
             status = get_knowledge_status(check_source=True, config_name="balanced")
+        verify_build.assert_called_once_with(active)
         self.assertTrue(status["ready"])
         self.assertFalse(status["in_sync"])
         self.assertEqual(status["current_corpus_checksum"], active["corpus_checksum"])
         self.assertEqual(status["desired_fingerprint"], desired["fingerprint"])
-
-    def test_vercel_runtime_copy_recovers_partial_target_via_staging(self):
-        manifest = self._manifest()
-        with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
-            source = root / "source"
-            runtime_root = root / "runtime"
-            target = runtime_root / manifest["fingerprint"]
-            source.mkdir()
-            (source / "valid.snapshot").write_text("ok", encoding="utf-8")
-            target.mkdir(parents=True)
-            (target / "partial.snapshot").write_text("bad", encoding="utf-8")
-
-            def fake_verify(_manifest, path, allow_building=False):
-                path = Path(path)
-                if not (path / "valid.snapshot").is_file():
-                    raise CollectionManifestError("partial")
-                return path
-
-            with (
-                mock.patch.dict(os.environ, {"VERCEL": "1"}),
-                mock.patch.object(manifest_service, "RUNTIME_CHROMA_V3_ROOT", runtime_root),
-                mock.patch.object(manifest_service, "resolve_build_dir", return_value=source),
-                mock.patch.object(
-                    manifest_service, "verify_collection_build", side_effect=fake_verify
-                ),
-            ):
-                result = runtime_build_dir(manifest)
-
-            self.assertEqual(result, target)
-            self.assertTrue((target / "valid.snapshot").is_file())
-            self.assertFalse((target / "partial.snapshot").exists())
-            self.assertEqual(list(runtime_root.glob(".*.staging")), [])
 
     def test_watcher_rebuilds_when_full_fingerprint_changes(self):
         from scripts import ingest_knowledge_v3 as ingest

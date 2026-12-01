@@ -3,7 +3,7 @@
 from museum_api.modules.chat.rag.collection_manifest import (
     CollectionManifestError,
     load_active_manifest,
-    runtime_build_dir,
+    verify_collection_build,
 )
 from museum_api.infrastructure.ai.gemini_embeddings import EmbeddingError, GeminiEmbeddingFunction
 from museum_api.modules.chat.rag.hybrid_retrieval import (
@@ -46,7 +46,7 @@ def _active_collection():
             model=manifest["embedding_model"],
             dimensions=manifest["embedding_dimensions"],
         )
-        client = chromadb.PersistentClient(path=str(runtime_build_dir(manifest)))
+        client = chromadb.PersistentClient(path=str(verify_collection_build(manifest)))
         collection = client.get_collection(
             name=manifest["collection_name"],
             embedding_function=embedding,

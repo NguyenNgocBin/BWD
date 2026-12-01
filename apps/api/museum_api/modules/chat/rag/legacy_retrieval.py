@@ -1,9 +1,6 @@
 """Legacy hash-based retrieval, isolated from the active V3 RAG pipeline."""
 
-import os
 import re
-import shutil
-from pathlib import Path
 from typing import List
 
 from museum_api.core.paths import VECTOR_STORE_DIR
@@ -50,15 +47,6 @@ def hybrid_rank_score(distance, keyword_score: float) -> float:
     return vector_score + keyword_score * 0.85
 
 
-def _runtime_chroma_dir():
-    if not os.environ.get("VERCEL"):
-        return CHROMA_DIR
-    tmp_chroma_dir = Path("/tmp/chroma")
-    if not tmp_chroma_dir.exists():
-        shutil.copytree(str(CHROMA_DIR), str(tmp_chroma_dir))
-    return tmp_chroma_dir
-
-
 def get_legacy_rag_collection():
     if not CHROMA_DIR.exists():
         raise LegacyRagError(
@@ -70,7 +58,7 @@ def get_legacy_rag_collection():
         raise LegacyRagError("Thiếu chromadb. Hãy cài requirements.txt.") from error
 
     try:
-        client = chromadb.PersistentClient(path=str(_runtime_chroma_dir()))
+        client = chromadb.PersistentClient(path=str(CHROMA_DIR))
         return client.get_collection(
             name=COLLECTION_NAME,
             embedding_function=LocalHashEmbeddingFunction(),
