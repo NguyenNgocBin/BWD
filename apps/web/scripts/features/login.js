@@ -1,8 +1,7 @@
 (function () {
-    const BACKEND_ORIGIN = "http://localhost:5000";
-    const API_BASE_URL = `${BACKEND_ORIGIN}/api/v1/auth`;
+    const auth = window.DongSonAuth;
     const REQUEST_TIMEOUT_MS = 30000;
-    const BACKEND_UNAVAILABLE_MESSAGE = `Không kết nối được backend. Hãy chạy Flask server ở ${BACKEND_ORIGIN} rồi thử lại.`;
+    const BACKEND_UNAVAILABLE_MESSAGE = `Không kết nối được backend. Hãy chạy FastAPI ở ${auth.apiOrigin} rồi thử lại.`;
     const form = document.getElementById("loginForm");
     const message = document.getElementById("loginMessage");
 
@@ -59,54 +58,36 @@
     }
 
     function setupSocialButtons() {
-        document.querySelectorAll("[data-social]").forEach((button) => {
-            button.addEventListener("click", () => {
-                setMessage(`${button.dataset.social} chưa được cấu hình ở BE`, false);
-            });
-        });
-    }
-
-    async function requestJson(url, options) {
-        const controller = new AbortController();
-        const timeoutId = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
-
-        let response;
-        try {
-            response = await fetch(url, {
-                ...options,
-                signal: controller.signal,
-            });
-        } catch (error) {
-            throw new Error(BACKEND_UNAVAILABLE_MESSAGE);
-        } finally {
-            window.clearTimeout(timeoutId);
-        }
-
-        const data = await response.json().catch(() => ({}));
-
-        if (!response.ok) {
-            if (response.status >= 500) {
-                throw new Error(
-                    data.error
-                        ? `Backend đang lỗi server: ${data.error}`
-                        : "Backend đang lỗi server. Kiểm tra terminal Flask, DATABASE_URL và JWT_SECRET."
-                );
+        const button = document.querySelector('[data-social="Google"]');
+        const notice = auth.googleNotice();
+        if (notice.message) setMessage(notice.message, false);
+        if (!button) return;
+        auth.googleEnabled().then((enabled) => {
+            button.disabled = !enabled;
+            if (!enabled) button.title = "Đăng nhập Google chưa được cấu hình.";
+        }).catch(() => { button.disabled = true; });
+        button.addEventListener("click", async () => {
+            button.disabled = true;
+            try {
+                await auth.startGoogle({ remember: form.remember.checked });
+            } catch (error) {
+                setMessage(error.message, false);
+                button.disabled = false;
             }
-
-            throw new Error(data.message || "Có lỗi xảy ra, vui lòng thử lại");
-        }
-
-        return data;
+        });
     }
 
     async function login(email, password) {
-        return requestJson(`${API_BASE_URL}/login`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify({ email, password }),
-        });
+        const controller = new AbortController();
+        const timeoutId = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+        try {
+            return await auth.login({ email, password, remember: form.remember.checked }, controller.signal);
+        } catch (error) {
+            if (error.name === "AbortError" || error instanceof TypeError) throw new Error(BACKEND_UNAVAILABLE_MESSAGE);
+            throw error;
+        } finally {
+            window.clearTimeout(timeoutId);
+        }
     }
 
     function setupForm() {
@@ -116,6 +97,8 @@
             event.preventDefault();
             clearErrors();
             setMessage("");
+            const verifyLink = document.getElementById("verifyLoginLink");
+            verifyLink.hidden = true;
 
             const email = form.email.value.trim().toLowerCase();
             const password = form.password.value;
@@ -140,25 +123,91 @@
             submitButton.disabled = true;
 
             try {
-                const data = await login(email, password);
-                const storage = form.remember.checked ? localStorage : sessionStorage;
-                localStorage.removeItem("authToken");
-                localStorage.removeItem("authUser");
-                sessionStorage.removeItem("authToken");
-                sessionStorage.removeItem("authUser");
-                storage.setItem("authToken", data.token);
-                storage.setItem("authUser", JSON.stringify(data.user));
+                await login(email, password);
                 setMessage("Đăng nhập thành công", true);
                 window.location.href = "./profile.html";
             } catch (error) {
                 setMessage(error.message || "Không đăng nhập được, vui lòng thử lại", false);
+                verifyLink.hidden = error.code !== "EMAIL_VERIFICATION_REQUIRED";
             } finally {
                 submitButton.disabled = false;
             }
         });
     }
 
-    setupPasswordToggles();
-    setupSocialButtons();
-    setupForm();
+    function setupRecovery() {
+        const mode = new URLSearchParams(window.location.search).get("auth");
+        const views = {
+            forgot: {
+                title: "Quên mật khẩu", hint: "Nhập email tài khoản để nhận mã đặt lại.",
+                button: "Gửi mã đặt lại", endpoint: "/password/forgot", fields: ["Email"],
+                next: ["reset", "Nhập mã đặt lại"],
+            },
+            resend: {
+                title: "Gửi mã xác minh", hint: "Nhập email đã dùng để đăng ký.",
+                button: "Gửi mã xác minh", endpoint: "/email/resend", fields: ["Email"],
+                next: ["verify", "Nhập mã xác minh"],
+            },
+            verify: {
+                title: "Xác minh email", hint: "Nhập mã đã gửi tới email của bạn.",
+                button: "Xác minh email", endpoint: "/email/verify", fields: ["Code"],
+                next: ["resend", "Gửi lại mã xác minh"],
+            },
+            reset: {
+                title: "Đặt lại mật khẩu", hint: "Nhập mã trong email và chọn mật khẩu mới.",
+                button: "Đặt lại mật khẩu", endpoint: "/password/reset", fields: ["Code", "Password"],
+                next: ["forgot", "Gửi mã mới"],
+            },
+        };
+        if (!Object.hasOwn(views, mode)) return false;
+        const view = views[mode];
+        document.body.classList.add("auth-recovery-page");
+        document.getElementById("loginView").hidden = true;
+        document.getElementById("recoveryView").hidden = false;
+        document.getElementById("loginTitle").textContent = view.title;
+        document.getElementById("recoveryInstructions").textContent = view.hint;
+        const recovery = document.getElementById("recoveryForm");
+        const submit = document.getElementById("recoverySubmit");
+        const status = document.getElementById("recoveryStatus");
+        const alternate = document.getElementById("recoveryAlternate");
+        submit.textContent = view.button;
+        alternate.href = "./login.html?auth=" + view.next[0];
+        alternate.textContent = view.next[1];
+        alternate.hidden = false;
+        document.getElementById("recoveryVerifyLink").hidden = mode !== "forgot";
+        for (const name of view.fields) {
+            document.getElementById("recovery" + name + "Field").hidden = false;
+            document.getElementById("recovery" + name).required = true;
+        }
+        recovery.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const fields = new FormData(recovery);
+            const payload = view.fields.includes("Email") ? { email: fields.get("email").trim() } : { code: fields.get("code").trim() };
+            if (mode === "reset") payload.new_password = fields.get("password");
+            status.textContent = "";
+            submit.disabled = true;
+            try {
+                const data = await auth.postAccount(view.endpoint, payload);
+                status.textContent = data.message;
+                status.classList.add("is-success");
+                if (mode === "verify" || mode === "reset") {
+                    recovery.reset();
+                    recovery.hidden = true;
+                    alternate.hidden = true;
+                }
+            } catch (error) {
+                status.textContent = error instanceof TypeError ? BACKEND_UNAVAILABLE_MESSAGE : error.message;
+                status.classList.remove("is-success");
+            } finally {
+                submit.disabled = false;
+            }
+        });
+        return true;
+    }
+
+    if (!setupRecovery()) {
+        setupPasswordToggles();
+        setupSocialButtons();
+        setupForm();
+    }
 })();

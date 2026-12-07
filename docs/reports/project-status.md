@@ -9,7 +9,7 @@
 Dự án hiện đã vượt mức website giới thiệu tĩnh. Frontend và backend đã kết nối thành một hệ thống tương đối hoàn chỉnh:
 
 - Frontend có 12 trang chính và 3 trò chơi bằng HTML, CSS và JavaScript thuần.
-- Backend Flask cung cấp API cho tài khoản, hồ sơ, game session, bảng xếp hạng, tiến trình và chatbot.
+- Backend FastAPI cung cấp API cho tài khoản, hồ sơ, game session, bảng xếp hạng, tiến trình và chatbot.
 - PostgreSQL lưu tài khoản, lượt chơi, thống kê, thành tựu và log đánh giá RAG.
 - Chatbox sử dụng RAG V3 với ChromaDB, Gemini embedding, hybrid retrieval, trích dẫn nguồn và fallback an toàn.
 - Bộ kiểm thử hiện có 70 unit test; golden dataset RAG gồm 120 câu hỏi.

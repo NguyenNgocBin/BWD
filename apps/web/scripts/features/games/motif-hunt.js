@@ -1,8 +1,8 @@
 const TOTAL_TIME = 120;
 const STORAGE_KEY = "dongson_motif_hunt_v2";
 const FLIP_BACK_DELAY = 900;
-const BACKEND_ORIGIN = "http://localhost:5000";
-const GAME_SESSION_API_URL = `${BACKEND_ORIGIN}/api/v1/game-sessions/`;
+const auth = window.DongSonAuth;
+const GAME_SESSION_API_URL = "/api/v1/game-sessions/";
 
 const motifs = [
     {
@@ -87,36 +87,9 @@ const state = {
     sessionSaved: false,
 };
 
-function getStoredAuth() {
-    const token = localStorage.getItem("authToken") || sessionStorage.getItem("authToken");
-    const rawUser = localStorage.getItem("authUser") || sessionStorage.getItem("authUser");
-
-    let user = null;
-    if (rawUser) {
-        try {
-            user = JSON.parse(rawUser);
-        } catch (error) {
-            user = null;
-        }
-    }
-
-    return { token, user };
-}
-
 function persistUserTotalScore(nextTotalScore) {
-    ["localStorage", "sessionStorage"].forEach((storageName) => {
-        const storage = window[storageName];
-        const rawUser = storage.getItem("authUser");
-        if (!rawUser) return;
-
-        try {
-            const user = JSON.parse(rawUser);
-            user.total_score = nextTotalScore;
-            storage.setItem("authUser", JSON.stringify(user));
-        } catch (error) {
-            // Bỏ qua auth user lỗi định dạng.
-        }
-    });
+    const user = auth.getUser();
+    if (user) auth.setUser({ ...user, total_score: nextTotalScore });
 }
 
 function readStats() {
@@ -343,8 +316,8 @@ async function submitMotifSession(completedAllPairs) {
     if (state.sessionSaved) return false;
 
     state.sessionSaved = true;
-    const { token } = getStoredAuth();
-    if (!token) {
+    const user = auth.getUser() || await auth.loadSession().catch(() => null);
+    if (!user) {
         return false;
     }
 
@@ -365,11 +338,10 @@ async function submitMotifSession(completedAllPairs) {
     };
 
     try {
-        const response = await fetch(GAME_SESSION_API_URL, {
+        const response = await auth.authenticatedFetch(GAME_SESSION_API_URL, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
-                Authorization: `Bearer ${token}`,
             },
             body: JSON.stringify(payload),
         });
@@ -411,7 +383,7 @@ async function finishGame(completedAllPairs) {
     updateHud();
 
     const synced = await submitMotifSession(completedAllPairs);
-    const isLoggedIn = Boolean(getStoredAuth().token);
+    const isLoggedIn = Boolean(auth.getUser());
     const unsyncedMessage = isLoggedIn
         ? "Không thể đồng bộ điểm với máy chủ. Hãy kiểm tra kết nối rồi thử lại."
         : "Điểm chưa được đồng bộ. Hãy đăng nhập để lưu điểm, lịch sử và thứ hạng.";

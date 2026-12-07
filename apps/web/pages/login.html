@@ -54,60 +54,86 @@
 
                 <h2 class="auth-title" id="loginTitle">Đăng nhập</h2>
 
-                <form class="auth-form" id="loginForm" novalidate>
-                    <div class="auth-field">
-                        <label class="auth-label" for="loginEmail">Email</label>
-                        <div class="auth-input-wrap">
-                            <input class="auth-input" id="loginEmail" name="email" type="email" autocomplete="email"
-                                placeholder="Nhập email của bạn" required>
-                            <span class="material-symbols-outlined auth-icon" aria-hidden="true">mail</span>
+                <div id="loginView">
+                    <form class="auth-form" id="loginForm" novalidate>
+                        <div class="auth-field">
+                            <label class="auth-label" for="loginEmail">Email</label>
+                            <div class="auth-input-wrap">
+                                <input class="auth-input" id="loginEmail" name="email" type="email" autocomplete="email"
+                                    placeholder="Nhập email của bạn" required>
+                                <span class="material-symbols-outlined auth-icon" aria-hidden="true">mail</span>
+                            </div>
+                            <p class="field-error" data-error-for="email"></p>
                         </div>
-                        <p class="field-error" data-error-for="email"></p>
-                    </div>
 
-                    <div class="auth-field">
-                        <label class="auth-label" for="loginPassword">Mật khẩu</label>
-                        <div class="auth-input-wrap">
-                            <input class="auth-input" id="loginPassword" name="password" type="password"
-                                autocomplete="current-password" placeholder="Nhập mật khẩu của bạn" required>
-                            <button class="password-toggle" type="button" aria-label="Hiện mật khẩu"
-                                data-toggle-password="loginPassword">
-                                <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
-                            </button>
+                        <div class="auth-field">
+                            <label class="auth-label" for="loginPassword">Mật khẩu</label>
+                            <div class="auth-input-wrap">
+                                <input class="auth-input" id="loginPassword" name="password" type="password"
+                                    autocomplete="current-password" placeholder="Nhập mật khẩu của bạn" required>
+                                <button class="password-toggle" type="button" aria-label="Hiện mật khẩu"
+                                    data-toggle-password="loginPassword">
+                                    <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
+                                </button>
+                            </div>
+                            <p class="field-error" data-error-for="password"></p>
                         </div>
-                        <p class="field-error" data-error-for="password"></p>
+
+                        <div class="auth-row">
+                            <label class="remember-label">
+                                <input type="checkbox" name="remember" checked>
+                                <span>Ghi nhớ tôi</span>
+                            </label>
+                            <a class="auth-link" href="./login.html?auth=forgot">Quên mật khẩu?</a>
+                        </div>
+
+                        <p class="form-message" id="loginMessage" role="status" aria-live="polite"></p>
+                        <a class="auth-link" id="verifyLoginLink" href="./login.html?auth=verify" hidden>Nhập mã xác minh email</a>
+
+                        <button class="auth-button" type="submit">Đăng nhập</button>
+                    </form>
+
+                    <div class="auth-divider">hoặc</div>
+
+                    <div class="social-grid">
+                        <button class="social-button" type="button" data-social="Google" disabled>
+                            <span class="social-mark" aria-hidden="true">G</span>
+                            <span>Tiếp tục với Google</span>
+                        </button>
                     </div>
 
-                    <div class="auth-row">
-                        <label class="remember-label">
-                            <input type="checkbox" name="remember">
-                            <span>Ghi nhớ tôi</span>
-                        </label>
-                        <a class="auth-link" href="#">Quên mật khẩu?</a>
-                    </div>
-
-                    <p class="form-message" id="loginMessage" role="status" aria-live="polite"></p>
-
-                    <button class="auth-button" type="submit">Đăng nhập</button>
-                </form>
-
-                <div class="auth-divider">hoặc</div>
-
-                <div class="social-grid">
-                    <button class="social-button" type="button" data-social="Google">
-                        <span class="social-mark">G</span>
-                        <span>Google</span>
-                    </button>
-                    <button class="social-button" type="button" data-social="Facebook">
-                        <span class="social-mark">F</span>
-                        <span>Facebook</span>
-                    </button>
+                    <p class="auth-switch">
+                        Chưa có tài khoản?
+                        <a class="auth-link" href="./register.html">Đăng ký ngay</a>
+                    </p>
                 </div>
 
-                <p class="auth-switch">
-                    Chưa có tài khoản?
-                    <a class="auth-link" href="./register.html">Đăng ký ngay</a>
-                </p>
+                <div id="recoveryView" hidden>
+                    <p class="account-instructions" id="recoveryInstructions"></p>
+                    <form class="auth-form account-form" id="recoveryForm">
+                        <div class="auth-field" id="recoveryEmailField" hidden>
+                            <label class="auth-label" for="recoveryEmail">Email</label>
+                            <input class="auth-input" id="recoveryEmail" name="email" type="email" autocomplete="email">
+                        </div>
+                        <div class="auth-field" id="recoveryCodeField" hidden>
+                            <label class="auth-label" for="recoveryCode">Mã trong email</label>
+                            <input class="auth-input" id="recoveryCode" name="code" autocomplete="one-time-code" maxlength="64" spellcheck="false">
+                        </div>
+                        <div class="auth-field" id="recoveryPasswordField" hidden>
+                            <label class="auth-label" for="recoveryPassword">Mật khẩu mới</label>
+                            <input class="auth-input" id="recoveryPassword" name="password" type="password"
+                                autocomplete="new-password" minlength="15" maxlength="128" aria-describedby="recoveryPasswordHint">
+                            <p class="account-instructions" id="recoveryPasswordHint">Dùng từ 15 đến 128 ký tự.</p>
+                        </div>
+                        <button class="auth-button" id="recoverySubmit" type="submit"></button>
+                    </form>
+                    <p class="form-message" id="recoveryStatus" role="status" aria-live="polite"></p>
+                    <div class="account-links">
+                        <a class="auth-link" id="recoveryAlternate" hidden></a>
+                        <a class="auth-link" id="recoveryVerifyLink" href="./login.html?auth=resend" hidden>Xác minh email</a>
+                        <a class="auth-link" href="./login.html">Về đăng nhập</a>
+                    </div>
+                </div>
             </section>
         </div>
     </main>

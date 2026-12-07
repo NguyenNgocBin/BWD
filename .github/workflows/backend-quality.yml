@@ -53,7 +53,7 @@ jobs:
 
       - name: Compile Python modules
         run: >-
-          python -m compileall -q app.py museum_api scripts tests ../../evaluation/rag
+          python -m compileall -q asgi.py app.py museum_api scripts tests ../../evaluation/rag
 
       - name: Validate knowledge metadata
         run: python scripts/ingest_knowledge_v3.py --validate-only

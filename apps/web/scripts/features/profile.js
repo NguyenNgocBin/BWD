@@ -1,11 +1,11 @@
 (function () {
-    const BACKEND_ORIGIN = "http://localhost:5000";
-    const API_BASE_URL = `${BACKEND_ORIGIN}/api/v1/auth`;
-    const LEADERBOARD_API_URL = `${BACKEND_ORIGIN}/api/v1/leaderboard/?scope=tong&limit=1`;
-    const GAME_SESSIONS_API_URL = `${BACKEND_ORIGIN}/api/v1/game-sessions/me?limit=20`;
-    const PROGRESSION_API_URL = `${BACKEND_ORIGIN}/api/v1/progression/me`;
+    const auth = window.DongSonAuth;
+    const API_BASE_URL = auth.authPath;
+    const LEADERBOARD_API_URL = `/api/v1/leaderboard/?scope=tong&limit=1`;
+    const GAME_SESSIONS_API_URL = `/api/v1/game-sessions/me?limit=20`;
+    const PROGRESSION_API_URL = `/api/v1/progression/me`;
     const HANOI_TIME_ZONE = "Asia/Ho_Chi_Minh";
-    const { resolveAvatarAsset } = window.DongSonAuth;
+    const { resolveAvatarAsset, getUser, setUser, authenticatedFetch } = auth;
     const DEFAULT_AVATAR_VALUE = "../images/dongsonz1.jpg";
     const DEFAULT_AVATAR = resolveAvatarAsset(DEFAULT_AVATAR_VALUE);
     // These values are stored by the API and must remain stable across asset moves.
@@ -78,40 +78,6 @@
         localStorage.setItem(key, JSON.stringify({ ...data, cachedAt: Date.now() }));
     }
 
-    function getStoredAuth() {
-        const token = localStorage.getItem("authToken") || sessionStorage.getItem("authToken");
-        const rawUser = localStorage.getItem("authUser") || sessionStorage.getItem("authUser");
-
-        let user = null;
-        if (rawUser) {
-            try {
-                user = JSON.parse(rawUser);
-            } catch (error) {
-                user = null;
-            }
-        }
-
-        return { token, user };
-    }
-
-    function clearAuth() {
-        localStorage.removeItem("authToken");
-        localStorage.removeItem("authUser");
-        sessionStorage.removeItem("authToken");
-        sessionStorage.removeItem("authUser");
-    }
-
-    function persistUser(user) {
-        const payload = JSON.stringify(user);
-        if (localStorage.getItem("authUser")) {
-            localStorage.setItem("authUser", payload);
-        }
-
-        if (sessionStorage.getItem("authUser")) {
-            sessionStorage.setItem("authUser", payload);
-        }
-    }
-
     function formatScore(value) {
         return Number(value || 0).toLocaleString("vi-VN");
     }
@@ -182,7 +148,7 @@
             : els.avatarPickerPanel.hasAttribute("hidden");
 
         if (shouldOpen) {
-            const { user } = getStoredAuth();
+            const user = getUser();
             renderAvatarOptions(user?.avatar);
             els.avatarPickerPanel.style.display = "";
             els.avatarPickerPanel.removeAttribute("hidden");
@@ -223,27 +189,11 @@
         renderAvatarOptions(user.avatar);
     }
 
-    async function fetchCurrentUser(token) {
-        const response = await fetch(`${API_BASE_URL}/me`, {
-            headers: {
-                Authorization: `Bearer ${token}`,
-            },
-        });
-
-        const data = await response.json().catch(() => ({}));
-        if (!response.ok) {
-            throw new Error(data.message || "Không lấy được thông tin người dùng");
-        }
-
-        return data.user;
-    }
-
-    async function fetchGameData(token) {
-        const headers = { Authorization: `Bearer ${token}` };
+    async function fetchGameData() {
         const [leaderboardResponse, sessionsResponse, progressionResponse] = await Promise.all([
-            fetch(LEADERBOARD_API_URL, { headers, cache: "no-store" }),
-            fetch(GAME_SESSIONS_API_URL, { headers, cache: "no-store" }),
-            fetch(PROGRESSION_API_URL, { headers, cache: "no-store" }),
+            authenticatedFetch(LEADERBOARD_API_URL),
+            authenticatedFetch(GAME_SESSIONS_API_URL),
+            authenticatedFetch(PROGRESSION_API_URL),
         ]);
         const leaderboardData = await leaderboardResponse.json().catch(() => ({}));
         const sessionsData = await sessionsResponse.json().catch(() => ({}));
@@ -424,12 +374,11 @@
         }
     }
 
-    async function updateProfile(token, payload) {
-        const response = await fetch(`${API_BASE_URL}/profile`, {
+    async function updateProfile(payload) {
+        const response = await authenticatedFetch(`${API_BASE_URL}/profile`, {
             method: "PUT",
             headers: {
                 "Content-Type": "application/json",
-                Authorization: `Bearer ${token}`,
             },
             body: JSON.stringify(payload),
         });
@@ -442,12 +391,11 @@
         return data.user;
     }
 
-    async function changePassword(token, currentPassword, newPassword) {
-        const response = await fetch(`${API_BASE_URL}/change-password`, {
+    async function changePassword(currentPassword, newPassword) {
+        const response = await authenticatedFetch(`${API_BASE_URL}/change-password`, {
             method: "PUT",
             headers: {
                 "Content-Type": "application/json",
-                Authorization: `Bearer ${token}`,
             },
             body: JSON.stringify({
                 current_password: currentPassword,
@@ -468,74 +416,123 @@
         document.body.classList.toggle("avatar-picker-open", open);
         if (open) {
             els.changePasswordForm?.reset();
-            els.passwordStatus.textContent = "Mật khẩu mới cần có ít nhất 6 ký tự.";
+            els.passwordStatus.textContent = "Mật khẩu mới cần có từ 15 đến 128 ký tự.";
             els.passwordStatus.dataset.state = "default";
             window.setTimeout(() => els.currentPassword?.focus(), 0);
         }
     }
 
-    async function logout(token) {
-        if (token) {
-            try {
-                await fetch(`${API_BASE_URL}/logout`, {
-                    method: "POST",
-                    headers: {
-                        Authorization: `Bearer ${token}`,
-                    },
-                });
-            } catch (error) {
-                // Nếu server tạm thời không phản hồi, vẫn đăng xuất local.
-            }
-        }
-
-        clearAuth();
-        window.location.href = "./login.html";
-    }
+    const accountStatus = document.getElementById("accountAuthStatus");
+    const googleLink = document.getElementById("googleLinkSettings");
+    const googleLinkForm = document.getElementById("googleLinkForm");
+    const googleLinked = document.getElementById("googleLinkedStatus");
+    const passwordSetup = document.getElementById("passwordSetup");
+    const passwordSetupForm = document.getElementById("passwordSetupForm");
+    const passwordSetupStatus = document.getElementById("passwordSetupStatus");
+    const sendSetupCode = document.getElementById("sendPasswordSetupCode");
 
     async function hydrateProfile() {
-        const { token, user } = getStoredAuth();
-
-        if (!token) {
+        let user;
+        try {
+            user = await auth.loadSession();
+        } catch (error) {
+            accountStatus.textContent = error.message;
+            return;
+        }
+        if (!user) {
             window.location.href = "./login.html";
             return;
         }
 
         renderUser(user);
-
-        // Hiển thị dữ liệu lần gần nhất ngay lập tức, sau đó âm thầm làm mới.
-        const cached = readDashboardCache(user);
-        let dashboardData = {
-            stats: cached?.stats || null,
-            sessions: cached?.sessions || [],
-            progression: cached?.progression || null,
-        };
-        if (cached) {
-            renderGameData(dashboardData.stats, dashboardData.sessions);
-            renderProgression(dashboardData.progression);
+        const notice = auth.googleNotice();
+        if (notice.message) accountStatus.textContent = notice.message;
+        googleLinked.hidden = !user.google_linked;
+        document.getElementById("verifyProfileEmail").hidden = user.email_verified;
+        passwordSetup.hidden = !user.email_verified || user.has_password || !user.google_linked;
+        els.changePasswordBtn.hidden = !user.has_password;
+        if (user.has_password && user.google_linked) {
+            googleLink.querySelector("summary").textContent = "Gỡ liên kết Google";
+            googleLinkForm.querySelector("button").textContent = "Gỡ liên kết";
+            googleLink.hidden = false;
+        } else if (user.has_password) {
+            auth.googleEnabled().then((enabled) => { googleLink.hidden = !enabled; }).catch(() => {});
         }
 
-        const currentUserRequest = fetchCurrentUser(token);
-        const gameDataRequest = fetchGameData(token);
+        const cached = readDashboardCache(user);
+        if (cached) {
+            renderGameData(cached.stats, cached.sessions);
+            renderProgression(cached.progression);
+        }
 
         try {
-            const freshUser = await currentUserRequest;
-            persistUser(freshUser);
-            renderUser(freshUser);
-            try {
-                const gameData = await gameDataRequest;
-                dashboardData = gameData;
-                renderGameData(gameData.stats, gameData.sessions);
-                renderProgression(gameData.progression);
-                writeDashboardCache(freshUser, gameData);
-            } catch (gameDataError) {
-                console.error(gameDataError);
-                if (!cached) renderGameData(null, []);
-            }
+            const gameData = await fetchGameData();
+            renderGameData(gameData.stats, gameData.sessions);
+            renderProgression(gameData.progression);
+            writeDashboardCache(user, gameData);
         } catch (error) {
-            clearAuth();
-            window.location.href = "./login.html";
+            console.error(error);
+            if (!cached) renderGameData(null, []);
         }
     }
+
+    googleLinkForm?.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const button = googleLinkForm.querySelector("button");
+        button.disabled = true;
+        accountStatus.textContent = "";
+        try {
+            const password = googleLinkForm.elements.password.value;
+            if (getUser()?.google_linked) {
+                const response = await authenticatedFetch(API_BASE_URL + "/google/unlink", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ password }),
+                });
+                const data = await response.json().catch(() => ({}));
+                if (!response.ok) throw new Error(data.message || "Không thể gỡ liên kết.");
+                auth.invalidateSession(true);
+                window.location.href = "./login.html";
+            } else {
+                await auth.startGoogle({ password }, true);
+            }
+        } catch (error) {
+            accountStatus.textContent = error.message;
+            button.disabled = false;
+        }
+    });
+
+    sendSetupCode?.addEventListener("click", async () => {
+        sendSetupCode.disabled = true;
+        try {
+            const data = await auth.postAccount("/password/setup/start", {}, true);
+            passwordSetupStatus.textContent = data.message;
+            passwordSetupForm.hidden = false;
+            passwordSetupForm.elements.code.focus();
+        } catch (error) {
+            passwordSetupStatus.textContent = error.message;
+        } finally {
+            sendSetupCode.disabled = false;
+        }
+    });
+
+    passwordSetupForm?.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const fields = new FormData(passwordSetupForm);
+        const submit = passwordSetupForm.querySelector("button");
+        submit.disabled = true;
+        try {
+            await auth.postAccount("/password/setup", {
+                code: fields.get("code").trim(),
+                new_password: fields.get("password"),
+            }, true);
+            auth.invalidateSession(true);
+            window.location.href = "./login.html";
+        } catch (error) {
+            passwordSetupStatus.textContent = error.message;
+            submit.disabled = false;
+        }
+    });
 
     els.changeAvatarBtn?.addEventListener("click", () => {
         toggleAvatarPicker(true);
@@ -563,8 +560,8 @@
     });
 
     els.saveAvatarBtn?.addEventListener("click", async () => {
-        const { token, user } = getStoredAuth();
-        if (!token || !user || !pendingAvatar) {
+        const user = getUser();
+        if (!user || !pendingAvatar) {
             window.location.href = "./login.html";
             return;
         }
@@ -575,8 +572,8 @@
         setAvatarPickerStatus("Đang lưu ảnh đại diện...");
 
         try {
-            const updatedUser = await updateProfile(token, { avatar: pendingAvatar });
-            persistUser(updatedUser);
+            const updatedUser = await updateProfile({ avatar: pendingAvatar });
+            setUser(updatedUser);
             renderUser(updatedUser);
             toggleAvatarPicker(false);
         } catch (error) {
@@ -590,8 +587,8 @@
     });
 
     els.renameBtn?.addEventListener("click", async () => {
-        const { token, user } = getStoredAuth();
-        if (!token || !user) {
+        const user = getUser();
+        if (!user) {
             window.location.href = "./login.html";
             return;
         }
@@ -604,8 +601,8 @@
 
         els.renameBtn.disabled = true;
         try {
-            const updatedUser = await updateProfile(token, { username });
-            persistUser(updatedUser);
+            const updatedUser = await updateProfile({ username });
+            setUser(updatedUser);
             renderUser(updatedUser);
         } catch (error) {
             window.alert(error.message);
@@ -615,14 +612,14 @@
     });
 
     els.classGroupBtn?.addEventListener("click", async () => {
-        const { token, user } = getStoredAuth();
-        if (!token || !user) return;
+        const user = getUser();
+        if (!user) return;
         const next = window.prompt("Nhập tên lớp hoặc nhóm (để trống nếu không dùng):", user.class_group || "");
         if (next === null) return;
         els.classGroupBtn.disabled = true;
         try {
-            const updatedUser = await updateProfile(token, { class_group: next.trim() });
-            persistUser(updatedUser);
+            const updatedUser = await updateProfile({ class_group: next.trim() });
+            setUser(updatedUser);
             renderUser(updatedUser);
         } catch (error) {
             window.alert(error.message);
@@ -635,8 +632,8 @@
     els.cancelPasswordBtn?.addEventListener("click", () => togglePasswordPanel(false));
     els.changePasswordForm?.addEventListener("submit", async (event) => {
         event.preventDefault();
-        const { token } = getStoredAuth();
-        if (!token) {
+        const user = getUser();
+        if (!user) {
             window.location.href = "./login.html";
             return;
         }
@@ -644,8 +641,8 @@
         const currentPassword = els.currentPassword.value;
         const newPassword = els.newPassword.value;
         const confirmPassword = els.confirmPassword.value;
-        if (newPassword.length < 6) {
-            els.passwordStatus.textContent = "Mật khẩu mới phải có ít nhất 6 ký tự.";
+        if ([...newPassword].length < 15 || [...newPassword].length > 128) {
+            els.passwordStatus.textContent = "Mật khẩu mới phải có từ 15 đến 128 ký tự.";
             els.passwordStatus.dataset.state = "error";
             return;
         }
@@ -660,11 +657,12 @@
         els.passwordStatus.textContent = "Đang đổi mật khẩu...";
         els.passwordStatus.dataset.state = "default";
         try {
-            const result = await changePassword(token, currentPassword, newPassword);
+            const result = await changePassword(currentPassword, newPassword);
             els.passwordStatus.textContent = result.message || "Đổi mật khẩu thành công.";
             els.passwordStatus.dataset.state = "success";
             els.changePasswordForm.reset();
-            window.setTimeout(() => togglePasswordPanel(false), 1000);
+            auth.invalidateSession(true);
+            window.setTimeout(() => { window.location.href = "./login.html"; }, 1000);
         } catch (error) {
             els.passwordStatus.textContent = error.message || "Không thể đổi mật khẩu.";
             els.passwordStatus.dataset.state = "error";
@@ -674,14 +672,22 @@
         }
     });
 
-    els.logoutBtn?.addEventListener("click", async () => {
-        const ok = window.confirm("Bạn chắc chắn muốn đăng xuất?");
-        if (!ok) return;
-
-        els.logoutBtn.disabled = true;
-        const { token } = getStoredAuth();
-        await logout(token);
-    });
+    for (const [button, allSessions] of [
+        [els.logoutBtn, false], [document.getElementById("logoutAllBtn"), true],
+    ]) {
+        button?.addEventListener("click", async () => {
+            if (!window.confirm(allSessions ? "Đăng xuất khỏi tất cả thiết bị?" : "Đăng xuất khỏi thiết bị này?")) return;
+            button.disabled = true;
+            accountStatus.textContent = "";
+            try {
+                await auth.logout(allSessions);
+                window.location.href = "./login.html";
+            } catch (error) {
+                accountStatus.textContent = error.message;
+                button.disabled = false;
+            }
+        });
+    }
 
     hydrateProfile();
 })();

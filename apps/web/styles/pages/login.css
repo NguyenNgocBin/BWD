@@ -203,6 +203,49 @@
     gap: 8px;
 }
 
+.account-form[hidden],
+.account-form .auth-field[hidden] {
+    display: none;
+}
+
+.account-instructions {
+    margin: 0 0 12px;
+    color: var(--auth-muted);
+    line-height: 1.5;
+}
+
+.account-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    margin-top: 12px;
+}
+
+.account-links a {
+    display: inline-grid;
+    align-items: center;
+    min-height: 44px;
+}
+
+.account-links a[hidden] {
+    display: none;
+}
+
+.auth-recovery-page #ds-chat-root,
+.auth-recovery-page .auth-card-head .material-symbols-outlined {
+    display: none;
+}
+
+.auth-recovery-page .auth-card {
+    animation: none;
+}
+
+@media (max-width: 980px) {
+    .auth-recovery-page .auth-visual {
+        display: none;
+    }
+}
+
 .auth-label,
 .remember-label,
 .auth-switch {
@@ -374,7 +417,7 @@
 
 .social-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr;
     gap: 12px;
 }
 

@@ -3,6 +3,7 @@ import os
 import time
 import uuid
 
+from museum_api.core.settings import load_settings
 from museum_api.modules.chat.conversation import (
     ConversationHistoryError,
     normalize_history,
@@ -178,8 +179,7 @@ def suggest_questions(query_info, fallback=False):
 
 
 def _include_full_context():
-    app_env = (os.getenv("APP_ENV") or os.getenv("FLASK_ENV") or "").strip().lower()
-    if app_env in {"prod", "production"}:
+    if load_settings().app_env in {"prod", "production"}:
         return False
     return os.getenv("CHAT_INCLUDE_CONTEXT", "false").strip().lower() in {
         "1",

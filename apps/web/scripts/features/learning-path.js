@@ -1,6 +1,6 @@
 (function(){
     const STORAGE_KEY="dongsonLearningPathV1";
-    const API="http://localhost:5000/api/v1/game-sessions/me?limit=50";
+    const API="/api/v1/game-sessions/me?limit=50";
     let activeLesson=1;
     let completed;
     try { completed=new Set(JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]")); }
@@ -25,8 +25,8 @@
     document.getElementById("nextLesson").addEventListener("click",()=>openLesson(activeLesson+1));
     completeButton.addEventListener("click",()=>{if(activeLesson===5)return;completed.add(activeLesson);save();render();});
     async function syncQuizCompletion(){
-        const {token}=window.DongSonAuth?.getStoredAuth()||{};if(!token)return;
-        try{const response=await fetch(API,{headers:{Authorization:`Bearer ${token}`},cache:"no-store"});const data=await response.json();if(!response.ok)return;const quiz=data.sessions?.find(x=>x.game_code==="codechayquiz");if(quiz){completed.add(5);save();document.getElementById("quizLessonStatus").textContent=`Đã xác nhận kết quả quiz: ${quiz.score} điểm.`;render();}}catch(error){console.error(error);}
+        const auth=window.DongSonAuth;if(!await auth.loadSession().catch(()=>null))return;
+        try{const response=await auth.authenticatedFetch(API);const data=await response.json();if(!response.ok)return;const quiz=data.sessions?.find(x=>x.game_code==="codechayquiz");if(quiz){completed.add(5);save();document.getElementById("quizLessonStatus").textContent=`Đã xác nhận kết quả quiz: ${quiz.score} điểm.`;render();}}catch(error){console.error(error);}
     }
     render();syncQuizCompletion();
 })();

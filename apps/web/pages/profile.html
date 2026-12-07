@@ -142,7 +142,38 @@
                     <button type="button" id="classGroupBtn" class="btn-ghost">Lớp / nhóm</button>
                     <button type="button" id="changePasswordBtn" class="btn-ghost">Đổi mật khẩu</button>
                     <button type="button" id="logoutBtn" class="btn-danger">Đăng xuất</button>
+                    <button type="button" id="logoutAllBtn" class="btn-ghost">Đăng xuất mọi thiết bị</button>
                 </div>
+                <p id="googleLinkedStatus" hidden>Đã liên kết tài khoản Google</p>
+                <a id="verifyProfileEmail" class="btn-ghost" href="./login.html?auth=resend" hidden>Xác minh email</a>
+                <details id="googleLinkSettings" class="account-disclosure" hidden>
+                    <summary>Liên kết Google</summary>
+                    <form id="googleLinkForm" class="password-form">
+                        <label>
+                            <span>Mật khẩu hiện tại</span>
+                            <input type="password" name="password" autocomplete="current-password" required>
+                        </label>
+                        <button type="submit" class="btn-primary">Tiếp tục với Google</button>
+                    </form>
+                </details>
+                <details id="passwordSetup" class="account-disclosure" hidden>
+                    <summary>Thêm mật khẩu</summary>
+                    <p>Mã xác nhận sẽ được gửi tới email đã xác minh của bạn.</p>
+                    <button type="button" id="sendPasswordSetupCode" class="btn-ghost">Gửi mã xác nhận</button>
+                    <form id="passwordSetupForm" class="password-form" hidden>
+                        <label>
+                            <span>Mã trong email</span>
+                            <input name="code" autocomplete="one-time-code" maxlength="64" spellcheck="false" required>
+                        </label>
+                        <label>
+                            <span>Mật khẩu mới (15–128 ký tự)</span>
+                            <input type="password" name="password" autocomplete="new-password" minlength="15" maxlength="128" required>
+                        </label>
+                        <button type="submit" class="btn-primary">Thêm mật khẩu</button>
+                    </form>
+                    <p id="passwordSetupStatus" role="status"></p>
+                </details>
+                <p id="accountAuthStatus" role="status"></p>
             </aside>
         </section>
     </main>
@@ -184,11 +215,11 @@
                 </label>
                 <label>
                     <span>Mật khẩu mới</span>
-                    <input type="password" id="newPassword" autocomplete="new-password" minlength="6" required>
+                    <input type="password" id="newPassword" autocomplete="new-password" minlength="15" maxlength="128" required>
                 </label>
                 <label>
                     <span>Nhập lại mật khẩu mới</span>
-                    <input type="password" id="confirmPassword" autocomplete="new-password" minlength="6" required>
+                    <input type="password" id="confirmPassword" autocomplete="new-password" minlength="15" maxlength="128" required>
                 </label>
                 <p id="passwordStatus" class="avatar-picker-status" aria-live="polite"></p>
                 <div class="avatar-picker-actions">

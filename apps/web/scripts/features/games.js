@@ -1,27 +1,10 @@
 (function () {
-    const API_BASE_URL = "http://localhost:5000/api/v1/auth";
+    const auth = window.DongSonAuth;
     const track = document.getElementById("gamesTrack");
     const controls = document.querySelectorAll(".slide-btn");
     const heroName = document.getElementById("gameHeroName");
     const heroScore = document.getElementById("gameHeroScore");
     const gameCards = Array.from(document.querySelectorAll(".game-card[data-game-status]"));
-
-    // Lấy token và user đang lưu sau khi đăng nhập.
-    function getStoredAuth() {
-        const token = localStorage.getItem("authToken") || sessionStorage.getItem("authToken");
-        const rawUser = localStorage.getItem("authUser") || sessionStorage.getItem("authUser");
-
-        let user = null;
-        if (rawUser) {
-            try {
-                user = JSON.parse(rawUser);
-            } catch (error) {
-                user = null;
-            }
-        }
-
-        return { token, user };
-    }
 
     // Đổi điểm số thành chuỗi hiển thị.
     function formatScore(value) {
@@ -35,7 +18,7 @@
     }
 
     function renderGameStatuses() {
-        const { token } = getStoredAuth();
+        const user = auth.getUser();
         gameCards.forEach((card) => {
             const status = card.dataset.gameStatus;
             const label = card.querySelector("[data-status-label]");
@@ -53,39 +36,15 @@
                 return;
             }
 
-            label.textContent = token ? "Đã sẵn sàng" : "Cần đăng nhập để lưu điểm";
-            label.dataset.state = token ? "ready" : "login-required";
+            label.textContent = user ? "Đã sẵn sàng" : "Cần đăng nhập để lưu điểm";
+            label.dataset.state = user ? "ready" : "login-required";
         });
     }
 
-    // Lấy user mới nhất từ backend nếu có token.
-    async function hydrateHeroUser() {
-        const { token, user } = getStoredAuth();
-        renderHeroUser(user);
-
-        if (!token) return;
-
-        try {
-            const response = await fetch(`${API_BASE_URL}/me`, {
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                },
-            });
-            const data = await response.json().catch(() => ({}));
-
-            if (response.ok) {
-                renderHeroUser(data.user);
-            }
-        } catch (error) {
-            // Nếu backend chưa phản hồi, giữ dataset giả đang hiển thị.
-        }
-    }
-
-    hydrateHeroUser();
+    renderHeroUser(auth.getUser());
     renderGameStatuses();
     window.addEventListener("dongson:auth-changed", () => {
-        const { user } = getStoredAuth();
-        renderHeroUser(user);
+        renderHeroUser(auth.getUser());
         renderGameStatuses();
     });
 

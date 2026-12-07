@@ -1,12 +1,12 @@
 # Kiến trúc backend
 
-Các nhóm nghiệp vụ nằm trong `apps/api/museum_api/modules/`. Mỗi nhóm tập hợp Blueprint, controller, service và truy vấn theo chức năng.
+Các nhóm auth, chat, game, tiến độ và bảng xếp hạng khai báo `APIRouter` trong `apps/api/museum_api/modules/` và chạy trong cùng ứng dụng FastAPI. [Hợp đồng API](api-contract.md)
 
 ## Luồng phụ thuộc chính
 
 ```text
 HTTP request
-  -> routes.py          khai báo URL, method và middleware
+  -> routes.py          khai báo URL, method và dependency
   -> controller.py     đọc request, gọi use case, tạo HTTP response
   -> service.py        validation và nghiệp vụ
   -> repository.py    truy vấn PostgreSQL
@@ -17,22 +17,22 @@ Các tệp trong sơ đồ nằm trong từng module nghiệp vụ. Đường d�
 
 - Route không chứa nghiệp vụ hoặc SQL.
 - Controller không gọi repository trực tiếp.
-- Service không phụ thuộc Flask request/response.
+- Service nhận dữ liệu Python từ controller và giữ quy tắc nghiệp vụ.
 - Repository không quyết định thông báo hoặc status HTTP.
 - Cấu hình môi trường của ứng dụng nằm ở `core/settings.py`; kết nối database nằm riêng ở `infrastructure/database/connection.py`.
 
 ## Khởi động ứng dụng và database
 
-`app.py` cung cấp `create_app()` và biến WSGI `app`. Import ứng dụng chỉ đăng ký route, không mở kết nối và không chạy `infrastructure/database/schema.sql`.
+Điểm vào HTTP là `asgi:app`. Factory `create_asgi_app()` đăng ký router, CORS và cấu hình auth. Khởi tạo pool PostgreSQL diễn ra ở lần truy cập database đầu tiên. Các handler và dependency gọi PostgreSQL hoặc RAG đồng bộ chạy trong thread pool. Repository trả kết nối về pool sau commit hoặc rollback.
 
-Chạy các lệnh sau từ `apps/api` để áp dụng schema và khởi động Flask.
+Chạy các lệnh sau từ `apps/api` để áp dụng schema và khởi động API.
 
 ```bash
 python scripts/init_database.py
-python app.py
+python -m uvicorn asgi:app --host 127.0.0.1 --port 5000 --no-access-log
 ```
 
-`infrastructure/database/schema.sql` hiện vẫn là schema idempotent kèm seed, chưa phải lịch sử migration. Khi có nhiều môi trường hoặc nhiều người cùng phát triển, bước tiếp theo nên chuyển các thay đổi schema mới sang Alembic/Flask-Migrate; không đưa side effect database trở lại `app.py`.
+`infrastructure/database/schema.sql` là schema cơ sở kèm seed. `auth_schema.sql` bổ sung bảng phiên, định danh Google, giao dịch OAuth, mã một lần và giới hạn đăng nhập. Chạy `python scripts/init_database.py --auth-only` để cập nhật riêng phần auth trên database hiện có. [Vận hành JWT và Google](../operations/deployment.md).
 
 ## Ranh giới RAG
 
@@ -70,7 +70,7 @@ Chạy từ `apps/api`. Các kiểm tra dưới đây chạy offline.
 
 ```bash
 python -m unittest discover -s tests -v
-python -m compileall -q app.py museum_api scripts tests ../../evaluation/rag
+python -m compileall -q asgi.py app.py museum_api scripts tests ../../evaluation/rag
 python scripts/ingest_knowledge_v3.py --validate-only
 python ../../evaluation/rag/run_rag_eval.py --validate-only
 python scripts/ingest_knowledge_v3.py --check
@@ -81,7 +81,6 @@ Chỉ chạy ingest/evaluation semantic khi chủ động muốn dùng quota pro
 ## Nợ kỹ thuật còn lại
 
 - `modules/chat/rag/knowledge_pipeline.py` và `modules/chat/rag/collection_manifest.py` vẫn lớn; chỉ nên tách tiếp sau khi bổ sung characterization test cho từng chức năng.
-- `modules/leaderboard/repository.py` còn nhiều SQL gần giống nhau và chưa có integration test với PostgreSQL thật.
-- Coverage auth, progression, leaderboard và các transaction game còn mỏng; hiện mới có test validation game cùng test RAG/chat.
+- `modules/leaderboard/repository.py` còn nhiều SQL gần giống nhau.
 - CI offline đã chạy test, compile, validate knowledge/dataset và benchmark chunking; semantic/LLM evaluation, integration PostgreSQL và kiểm tra deploy vẫn chưa tự động.
 - Các controller ngoài chat chưa dùng chung một error envelope và structured logging.

@@ -8,11 +8,12 @@ apps/
 │   ├── styles/                  CSS base, components và pages
 │   └── scripts/                 JavaScript shared và features
 └── api/
-    ├── app.py                   Điểm vào Flask và WSGI
+    ├── asgi.py                  Điểm vào và factory FastAPI
+    ├── app.py                   Lệnh chạy Uvicorn với cấu hình API local
     ├── museum_api/
     │   ├── core/                Cấu hình ứng dụng và đường dẫn
     │   ├── modules/
-    │   │   ├── auth/            Tài khoản, JWT, hồ sơ và mật khẩu
+    │   │   ├── auth/            FastAPI, tài khoản, JWT, phiên và Google
     │   │   ├── games/           Danh mục game, lượt chơi và tổng hợp điểm
     │   │   ├── progression/     Thành tựu và nhiệm vụ
     │   │   ├── leaderboard/     Thứ hạng và bộ lọc
@@ -32,7 +33,7 @@ docs/                            Kiến trúc, quy ước, vận hành và báo 
 
 Đặt điểm nhận HTTP của chức năng trong `routes.py` của module, xử lý request/response ở `controller.py`, nghiệp vụ ở `service.py` và SQL ở repository cùng module. Ví dụ, API liên quan đến thành tựu thuộc `modules/progression/`. Trang hoặc thành phần tương ứng đặt JavaScript trong `apps/web/scripts/features/` và CSS trong `apps/web/styles/pages/` hoặc `styles/components/` nếu dùng lại trên nhiều trang.
 
-Luồng phụ thuộc là `route → controller → service → repository → PostgreSQL`. Controller chịu trách nhiệm cho hợp đồng HTTP. Service có thể gọi nghiệp vụ của module khác trong luồng đang có và không cần biết Flask request. Repository gọi lớp kết nối trong `infrastructure/database`. Các adapter embedding và sinh câu trả lời nằm trong `infrastructure/ai`, còn chính sách truy xuất và định dạng nguồn thuộc `modules/chat/rag`. [Chi tiết kiến trúc backend](backend-architecture.md)
+Luồng phụ thuộc là `route → controller → service → repository → PostgreSQL`. Controller chịu trách nhiệm cho hợp đồng HTTP. Service có thể gọi nghiệp vụ của module khác trong luồng đang có. Repository gọi lớp kết nối trong `infrastructure/database`. Các adapter embedding và sinh câu trả lời nằm trong `infrastructure/ai`, còn chính sách truy xuất và định dạng nguồn thuộc `modules/chat/rag`. [Chi tiết kiến trúc backend](backend-architecture.md)
 
 ## Kho tri thức và các đường dẫn có ý nghĩa với dữ liệu
 

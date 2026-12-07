@@ -1,8 +1,7 @@
 (function () {
-    const BACKEND_ORIGIN = "http://localhost:5000";
-    const API_BASE_URL = `${BACKEND_ORIGIN}/api/v1/auth`;
+    const auth = window.DongSonAuth;
     const REQUEST_TIMEOUT_MS = 30000;
-    const BACKEND_UNAVAILABLE_MESSAGE = `Không kết nối được backend. Hãy chạy Flask server ở ${BACKEND_ORIGIN} rồi thử lại.`;
+    const BACKEND_UNAVAILABLE_MESSAGE = `Không kết nối được backend. Hãy chạy FastAPI ở ${auth.apiOrigin} rồi thử lại.`;
     const form = document.getElementById("registerForm");
     const message = document.getElementById("registerMessage");
     const passwordInput = document.getElementById("registerPassword");
@@ -107,7 +106,7 @@
 
         let response;
         try {
-            response = await fetch(url, {
+            response = await auth.request(url, {
                 ...options,
                 signal: controller.signal,
             });
@@ -124,7 +123,7 @@
                 throw new Error(
                     data.error
                         ? `Backend đang lỗi server: ${data.error}`
-                        : "Backend đang lỗi server. Kiểm tra terminal Flask, DATABASE_URL và JWT_SECRET."
+                        : "Backend đang lỗi server. Kiểm tra terminal FastAPI, DATABASE_URL và JWT_SECRET."
                 );
             }
 
@@ -135,7 +134,7 @@
     }
 
     async function register(payload) {
-        return requestJson(`${API_BASE_URL}/register`, {
+        return requestJson(auth.authPath + "/register", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
@@ -174,8 +173,8 @@
             if (!password) {
                 setFieldError("password", "Vui lòng nhập mật khẩu");
                 isValid = false;
-            } else if (password.length < 6) {
-                setFieldError("password", "Mật khẩu phải có ít nhất 6 ký tự");
+            } else if ([...password].length < 15 || [...password].length > 128) {
+                setFieldError("password", "Mật khẩu phải có từ 15 đến 128 ký tự");
                 isValid = false;
             }
 
@@ -194,9 +193,9 @@
 
             try {
                 await register({ username, email, password });
-                setMessage("Đăng ký thành công, chuyển sang đăng nhập", true);
+                setMessage("Đăng ký thành công. Hãy kiểm tra email để lấy mã xác minh.", true);
                 window.setTimeout(() => {
-                    window.location.href = "./login.html";
+                    window.location.href = "./login.html?auth=verify";
                 }, 900);
             } catch (error) {
                 setMessage(error.message || "Không đăng ký được, vui lòng thử lại", false);

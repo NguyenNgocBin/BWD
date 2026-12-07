@@ -1,22 +1,19 @@
-import datetime
-import os
-
-import jwt
 import psycopg2.errors
+from email_validator import EmailNotValidError, validate_email
 
-import museum_api.modules.auth.repository as user_repo
-import museum_api.modules.auth.password_hash as hash_utils
+from . import google_repository, password_hash, repository, session_repository
+from .tokens import signing_key
 
 
 class AuthError(Exception):
-    # Dong goi loi nghiep vu kem ma trang thai de controller tra ve dung response.
-    def __init__(self, message, status_code=400):
+    def __init__(self, message, status_code=400, code=None, headers=None):
         super().__init__(message)
         self.message = message
         self.status_code = status_code
+        self.code = code
+        self.headers = headers
 
 
-# Chuan hoa du lieu user gui ve frontend, khong de lo password hash.
 def build_user_response(user):
     return {
         "id": user.id,
@@ -25,151 +22,109 @@ def build_user_response(user):
         "avatar": user.avatar,
         "total_score": user.total_score,
         "class_group": user.class_group,
+        "has_password": user.password_hash is not None,
+        "email_verified": user.email_verified_at is not None,
+        "google_linked": google_repository.user_has_google(user.id),
     }
 
 
-# Xu ly nghiep vu dang ky: validate du lieu, kiem tra trung lap va tao user.
-def register_user(username, email, password):
-    if not username or not email or not password:
-        raise AuthError("Vui lòng nhập đầy đủ thông tin.")
-
-    username = username.strip()
-    email = email.strip().lower()
-
-    if len(password) < 6:
-        raise AuthError("Mật khẩu phải có ít nhất 6 ký tự.")
-
-    if user_repo.find_user_by_email(email):
-        raise AuthError("Email đã tồn tại.")
-
-    if user_repo.find_user_by_username(username):
-        raise AuthError("Tên người dùng đã tồn tại.")
-
+def normalize_email(email):
     try:
-        user = user_repo.create_user(
-            username=username,
-            email=email,
-            password_hash=hash_utils.hash_password(password),
-        )
+        normalized = validate_email(email.strip(), check_deliverability=False).normalized.lower()
+    except EmailNotValidError as error:
+        raise AuthError("Email không hợp lệ.") from error
+    if len(normalized) > 255:
+        raise AuthError("Email không hợp lệ.")
+    return normalized
+
+
+def normalize_username(username):
+    username = username.strip()
+    if not username or len(username) > 100:
+        raise AuthError("Tên người dùng phải có từ 1 đến 100 ký tự.")
+    return username
+
+
+def validate_new_password(password):
+    if not 15 <= len(password) <= 128:
+        raise AuthError("Mật khẩu phải có từ 15 đến 128 ký tự.")
+
+
+def register_user(username, email, password):
+    username = normalize_username(username)
+    email = normalize_email(email)
+    validate_new_password(password)
+    try:
+        user = repository.create_user(username, email, password_hash.hash_password(password), verify_email=True)
     except psycopg2.errors.UniqueViolation as error:
-        raise AuthError("Email hoặc tên người dùng đã tồn tại.") from error
-
-    return {
-        "message": "Đăng ký thành công.",
-        "user": build_user_response(user),
-    }
+        raise AuthError("Email hoặc tên người dùng đã tồn tại.", 409) from error
+    return user
 
 
-# Xu ly nghiep vu dang nhap va tao JWT cho nguoi dung hop le.
-def login_user(email, password):
-    if not email or not password:
-        raise AuthError("Vui lòng nhập đầy đủ email và mật khẩu.")
+def login_user(email, password, remember):
+    legacy_email = email.strip().lower()
+    try:
+        email = normalize_email(legacy_email)
+    except AuthError:
+        email = legacy_email
+    user = repository.find_user_by_email(email)
+    if not user and email != legacy_email:
+        user = repository.find_user_by_email(legacy_email)
+    if not password_hash.check_password(password, user.password_hash if user else None):
+        raise AuthError("Email hoặc mật khẩu không chính xác.", 401, "INVALID_CREDENTIALS")
+    if user.email_verification_required and not user.email_verified_at:
+        raise AuthError("Hãy xác minh email trước khi đăng nhập.", 403, "EMAIL_VERIFICATION_REQUIRED")
 
-    email = email.strip().lower()
-    user = user_repo.find_user_by_email(email)
-
-    if not user:
-        raise AuthError("Email không tồn tại.")
-
-    if not hash_utils.check_password(password, user.password_hash):
-        raise AuthError("Mật khẩu không đúng.")
-
-    jwt_secret = os.getenv("JWT_SECRET")
-    if not jwt_secret:
-        raise AuthError("Máy chủ chưa được cấu hình khóa xác thực.", 500)
-
-    token = jwt.encode(
-        {
-            "user_id": user.id,
-            "exp": datetime.datetime.now(datetime.timezone.utc)
-            + datetime.timedelta(days=7),
-        },
-        jwt_secret,
-        algorithm="HS256",
+    signing_key()
+    upgrade = password_hash.needs_upgrade(user.password_hash, password)
+    replacement = password_hash.hash_password(password) if upgrade else None
+    session = session_repository.create_session(
+        user, remember, password_login=True, upgraded_hash=replacement,
     )
-
-    return {
-        "message": "Đăng nhập thành công.",
-        "token": token,
-        "user": build_user_response(user),
-    }
+    if not session:
+        raise AuthError("Email hoặc mật khẩu không chính xác.", 401, "INVALID_CREDENTIALS")
+    return user, session
 
 
-# Tra ve du lieu ho so cua user hien tai cho endpoint /me.
-def get_current_user(user):
-    return {
-        "message": "Lấy thông tin người dùng thành công.",
-        "user": build_user_response(user),
-    }
-
-
-# Tra ve thong diep dang xuat cho mo hinh JWT stateless.
-def logout_user():
-    return {"message": "Đăng xuất thành công."}
-
-
-# Xu ly viec kiem tra mat khau cu va luu mat khau moi.
 def change_user_password(user, current_password, new_password):
-    if not current_password or not new_password:
-        raise AuthError("Vui lòng nhập đầy đủ mật khẩu hiện tại và mật khẩu mới.")
-
-    if len(new_password) < 6:
-        raise AuthError("Mật khẩu mới phải có ít nhất 6 ký tự.")
-
-    if not hash_utils.check_password(current_password, user.password_hash):
+    if user.password_hash is None:
+        raise AuthError("Tài khoản này đăng nhập bằng Google.")
+    validate_new_password(new_password)
+    if not password_hash.check_password(current_password, user.password_hash):
         raise AuthError("Mật khẩu hiện tại không đúng.")
+    if not repository.update_user_password(
+        user.id, user.password_hash, password_hash.hash_password(new_password),
+    ):
+        raise AuthError("Mật khẩu đã thay đổi. Vui lòng đăng nhập lại.", 409)
+    return {"message": "Đổi mật khẩu thành công. Vui lòng đăng nhập lại."}
 
-    user_repo.update_user_password(user.id, hash_utils.hash_password(new_password))
 
-    return {"message": "Đổi mật khẩu thành công."}
-
-
-# Xu ly cap nhat thong tin ho so va kiem tra trung lap email, username.
-def update_current_user_profile(user, username=None, email=None, avatar=None, class_group=None):
+def update_current_user_profile(user, username=None, email=None, avatar=None, class_group=None, current_password=None):
     if username is not None:
-        username = username.strip()
-        if not username:
-            raise AuthError("Tên người dùng không được để trống.")
-
-        existing_user = user_repo.find_user_by_username(username)
-        if existing_user and existing_user.id != user.id:
-            raise AuthError("Tên người dùng đã tồn tại.")
-
-        user.username = username
+        username = normalize_username(username)
 
     if email is not None:
-        email = email.strip().lower()
-        if not email:
-            raise AuthError("Email không được để trống.")
-
-        existing_user = user_repo.find_user_by_email(email)
-        if existing_user and existing_user.id != user.id:
-            raise AuthError("Email đã tồn tại.")
-
-        user.email = email
+        email = normalize_email(email)
+        if email == user.email:
+            email = None
+        elif not current_password or not password_hash.check_password(current_password, user.password_hash):
+            raise AuthError("Xác nhận mật khẩu hiện tại để đổi email.", 403, "PASSWORD_REQUIRED")
 
     if avatar is not None:
-        avatar = avatar.strip()
-        user.avatar = avatar or "default-avatar.png"
+        avatar = avatar.strip() or "default-avatar.png"
 
-    if class_group is not None:
+    update_group = class_group is not None
+    if update_group:
         class_group = class_group.strip() or None
-        if class_group and len(class_group) > 120:
-            raise AuthError("Tên lớp/nhóm không được dài quá 120 ký tự.")
-        user.class_group = class_group
 
     try:
-        updated_user = user_repo.update_user_profile(
-            user.id,
-            user.username,
-            user.email,
-            user.avatar,
-            user.class_group,
+        updated_user = repository.update_user_profile(
+            user.id, username=username, email=email, avatar=avatar, class_group=class_group,
+            update_group=update_group, confirmed_hash=user.password_hash if email else None,
         )
     except psycopg2.errors.UniqueViolation as error:
-        raise AuthError("Email hoặc tên người dùng đã tồn tại.") from error
+        raise AuthError("Email hoặc tên người dùng đã tồn tại.", 409) from error
 
-    return {
-        "message": "Cập nhật thông tin thành công.",
-        "user": build_user_response(updated_user),
-    }
+    if not updated_user:
+        raise AuthError("Thông tin đăng nhập đã thay đổi. Vui lòng thử lại.", 409)
+    return updated_user

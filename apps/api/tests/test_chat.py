@@ -309,8 +309,9 @@ class ChatServicePhase4Tests(unittest.TestCase):
 class ChatControllerPhase4Tests(unittest.TestCase):
     @mock.patch("museum_api.modules.chat.controller.chat_service.ask_chatbot")
     def test_public_error_has_trace_id_and_no_internal_detail(self, ask_chatbot):
-        import flask
-        from museum_api.modules.chat import controller as chat_controller
+        from fastapi.testclient import TestClient
+
+        from asgi import create_asgi_app
         from museum_api.modules.chat.service import ChatError
 
         ask_chatbot.side_effect = ChatError(
@@ -319,17 +320,15 @@ class ChatControllerPhase4Tests(unittest.TestCase):
             "chat_temporarily_unavailable",
             "request-test",
         )
-        app = flask.Flask(__name__)
-        with app.test_request_context(
-            "/api/v1/chat/ask",
-            method="POST",
-            json={"question": "Trống đồng là gì?"},
-            headers={"X-Request-ID": "request-test"},
-        ):
-            response, status = chat_controller.ask()
+        with TestClient(create_asgi_app()) as client:
+            response = client.post(
+                "/api/v1/chat/ask",
+                json={"question": "Trống đồng là gì?"},
+                headers={"X-Request-ID": "request-test"},
+            )
 
-        payload = response.get_json()
-        self.assertEqual(status, 503)
+        payload = response.json()
+        self.assertEqual(response.status_code, 503)
         self.assertEqual(payload["request_id"], "request-test")
         self.assertEqual(payload["error_code"], "chat_temporarily_unavailable")
         self.assertNotIn("detail", payload)

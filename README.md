@@ -2,12 +2,12 @@
 
 Đông Sơn Digital Museum là website học tập và trò chơi tương tác về văn hóa Đông Sơn, tập trung vào trải nghiệm khám phá trống đồng, hoa văn, hiện vật và kiến thức lịch sử theo cách trực quan, dễ tiếp cận.
 
-Dự án gồm frontend tĩnh viết bằng HTML/CSS/JavaScript và backend Flask kết nối PostgreSQL hoặc Supabase PostgreSQL. Backend đảm nhiệm xác thực tài khoản bằng JWT, quản lý hồ sơ người dùng, lưu lịch sử chơi game, thống kê điểm và dữ liệu bảng xếp hạng.
+Dự án gồm frontend tĩnh viết bằng HTML/CSS/JavaScript và backend FastAPI kết nối PostgreSQL hoặc Supabase PostgreSQL. Backend đảm nhiệm xác thực tài khoản bằng JWT, quản lý hồ sơ người dùng, lưu lịch sử chơi game, thống kê điểm và dữ liệu bảng xếp hạng.
 
 ## Dự án có gì?
 
 - Trang giới thiệu văn hóa Đông Sơn với hình ảnh, video và nội dung trực quan.
-- Hệ thống đăng ký, đăng nhập, đăng xuất bằng JWT.
+- Đăng ký, xác minh email, đăng nhập mật khẩu hoặc Google, quản lý phiên JWT và khôi phục mật khẩu.
 - Trang hồ sơ người dùng, hỗ trợ đồng bộ thông tin từ backend.
 - Bảng xếp hạng và thống kê điểm người chơi.
 - Chatbox RAG có hội thoại ngắn, trích dẫn nguồn mở được, câu hỏi gợi ý và phản hồi hữu ích/chưa đúng.
@@ -30,8 +30,7 @@ Dự án gồm frontend tĩnh viết bằng HTML/CSS/JavaScript và backend Flas
 ### Backend
 
 - Python
-- Flask
-- Flask-CORS
+- FastAPI và Uvicorn cho toàn bộ API
 - PostgreSQL hoặc Supabase PostgreSQL
 - bcrypt
 - PyJWT
@@ -51,7 +50,7 @@ Xem [cấu trúc dự án](docs/architecture/project-structure.md), [kiến trú
 
 ```text
 apps/web/                    Frontend tĩnh
-apps/api/                    Flask, scripts, tests, kho tri thức và Chroma
+apps/api/                    FastAPI, scripts, tests, kho tri thức và Chroma
 apps/api/museum_api/modules/ Auth, games, progression, leaderboard và chat
 evaluation/rag/              Dataset, công cụ và báo cáo đánh giá
 docs/                        Kiến trúc, quy ước, vận hành và báo cáo
@@ -89,11 +88,20 @@ Cài đặt thư viện:
 pip install -r requirements.txt
 ```
 
-Tạo file `apps/api/.env`:
+Sao chép [cấu hình mẫu](apps/api/.env.example) thành `apps/api/.env`. Thêm cấu hình RAG nếu dùng chatbot.
 
 ```env
 DATABASE_URL=postgresql://USER:PASSWORD@HOST:PORT/DATABASE
-JWT_SECRET=your-jwt-secret
+JWT_SECRET=<khóa ngẫu nhiên dài ít nhất 32 byte>
+WEB_ORIGIN=http://localhost:5500
+API_PUBLIC_ORIGIN=http://localhost:5000
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+AUTH_EMAIL_PROVIDER=smtp
+AUTH_EMAIL_FROM=auth@example.org
+AUTH_SMTP_HOST=127.0.0.1
+AUTH_SMTP_PORT=1025
+AUTH_SMTP_SECURITY=none
 PORT=5000
 APP_ENV=development
 APP_DEBUG=false
@@ -140,12 +148,12 @@ Từ `apps/api`, áp dụng schema và seed khi khởi tạo database hoặc c�
 python scripts/init_database.py
 ```
 
-Backend không còn chạy schema khi import `app.py`, vì vậy test, health check và tiến trình WSGI không tự tạo bảng hoặc seed dữ liệu.
+Với database hiện có, chạy `python scripts/init_database.py --auth-only` để thêm các bảng xác thực. Khi khởi động, API không tự sửa schema. Xem [thiết lập JWT và Google](docs/operations/deployment.md).
 
 Từ thư mục `apps/api`, chạy:
 
 ```bash
-python app.py
+python -m uvicorn asgi:app --host 127.0.0.1 --port 5000 --no-access-log
 ```
 
 Nếu chạy thành công, backend sẽ hoạt động tại:
@@ -181,7 +189,7 @@ Sau đó mở trình duyệt tại:
 http://localhost:5500
 ```
 
-Frontend gọi backend tại port `5000`, vì vậy cần chạy Flask server trước khi sử dụng các chức năng đăng ký, đăng nhập, hồ sơ người dùng, lưu điểm game hoặc chatbox AI Đông Sơn.
+Frontend gọi backend tại port `5000`, vì vậy cần chạy FastAPI server trước khi sử dụng các chức năng đăng ký, đăng nhập, hồ sơ người dùng, lưu điểm game hoặc chatbox AI Đông Sơn.
 
 ### 5. Chuẩn bị RAG cho chatbox
 
@@ -223,7 +231,7 @@ Tự ingest khi `knowledge/**/*.md` thay đổi trong môi trường phát tri�
 python scripts/ingest_knowledge_v3.py --watch --interval 5
 ```
 
-Chạy watcher riêng với tiến trình Flask. Với production, chạy `--check` và ingest ở CI/build để tránh timeout hoặc nhiều process cùng ghi Chroma. Có thể rollback sang collection ở `apps/api/vector_store/chroma_v2` bằng biến môi trường sau.
+Chạy watcher riêng với tiến trình API. Với production, chạy `--check` và ingest ở CI/build để tránh timeout hoặc nhiều process cùng ghi Chroma. Có thể rollback sang collection ở `apps/api/vector_store/chroma_v2` bằng biến môi trường sau.
 
 ```env
 RAG_RETRIEVAL_VERSION=v2
@@ -255,17 +263,26 @@ http://localhost:5000/api/v1
 ```text
 POST /auth/register
 POST /auth/login
+POST /auth/refresh
 GET  /auth/me
 POST /auth/logout
+POST /auth/logout-all
 PUT  /auth/change-password
 PUT  /auth/profile
+GET  /auth/options
+POST /auth/google/start
+POST /auth/google/link
+POST /auth/google/unlink
+GET  /auth/google/callback
+POST /auth/email/resend
+POST /auth/email/verify
+POST /auth/password/forgot
+POST /auth/password/reset
+POST /auth/password/setup/start
+POST /auth/password/setup
 ```
 
-Các endpoint yêu cầu đăng nhập cần gửi header:
-
-```http
-Authorization: Bearer <token>
-```
+Frontend giữ access JWT trong bộ nhớ và gửi `Authorization: Bearer <access_token>` khi gọi API được bảo vệ. Cookie refresh được gửi với `credentials: "include"`. Auth kiểm tra origin khi ghi dữ liệu. [Thiết lập và kiểm thử xác thực](docs/operations/deployment.md).
 
 ### Chat RAG
 
@@ -437,7 +454,7 @@ apps/web/pages/trochoi.html
 cd apps/api
 .\.venv\Scripts\Activate.ps1
 python scripts/init_database.py  # lần đầu hoặc khi schema thay đổi
-python app.py
+python -m uvicorn asgi:app --host 127.0.0.1 --port 5000 --no-access-log
 ```
 
 2. Mở terminal thứ hai và chạy frontend:
@@ -460,16 +477,15 @@ Chạy từ thư mục gốc repo sau khi cài dependency trong `apps/api/requir
 ```powershell
 Push-Location apps/api
 python -m unittest discover -s tests -v
-python -m flask --app app routes
 python scripts/ingest_knowledge_v3.py --validate-only
 python scripts/ingest_knowledge_v3.py --check
 Pop-Location
-python -m compileall -q apps/api/app.py apps/api/museum_api apps/api/scripts apps/api/tests evaluation/rag
+python -m compileall -q apps/api/asgi.py apps/api/app.py apps/api/museum_api apps/api/scripts apps/api/tests evaluation/rag
 python evaluation/rag/run_rag_eval.py --validate-only
 python evaluation/rag/benchmark_chunking.py --top-k 5 --output "$env:TEMP/chunking-benchmark-v3.json"
 ```
 
-Workflow [Backend quality](.github/workflows/backend-quality.yml) tự chạy các kiểm tra offline khi mã API hoặc bộ đánh giá thay đổi. Xem [hướng dẫn triển khai](docs/operations/deployment.md) để đặt web root và thư mục chạy Flask.
+Workflow [Backend quality](.github/workflows/backend-quality.yml) tự chạy các kiểm tra offline khi mã API hoặc bộ đánh giá thay đổi. Đặt `AUTH_TEST_DATABASE_URL` trỏ tới PostgreSQL kiểm thử riêng để chạy các bài tích hợp database. Xem [hợp đồng API](docs/architecture/api-contract.md) và [hướng dẫn triển khai](docs/operations/deployment.md).
 
 ## Lỗi thường gặp
 

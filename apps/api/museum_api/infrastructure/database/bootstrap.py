@@ -1,4 +1,4 @@
-"""Explicit database bootstrap; importing the Flask app never runs this code."""
+"""Apply the database schema only through an explicit initialization command."""
 
 from pathlib import Path
 
@@ -6,6 +6,7 @@ import museum_api.infrastructure.database.connection as db
 
 
 SCHEMA_PATH = Path(__file__).with_name("schema.sql")
+AUTH_SCHEMA_PATH = Path(__file__).with_name("auth_schema.sql")
 
 
 def load_schema(schema_path=SCHEMA_PATH):
@@ -16,6 +17,8 @@ def load_schema(schema_path=SCHEMA_PATH):
     sql_script = path.read_text(encoding="utf-8").strip()
     if not sql_script:
         raise RuntimeError(f"Database schema dang rong: {path}")
+    if path == SCHEMA_PATH:
+        sql_script += "\n" + load_schema(AUTH_SCHEMA_PATH)
     return sql_script
 
 

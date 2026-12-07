@@ -56,8 +56,9 @@ POST /api/v1/chat/ask
 |---|---|---|
 | `.env` | Chứa cấu hình bí mật/cục bộ như URL database, JWT secret, Gemini key, model và các ngưỡng RAG. File bị Git bỏ qua. | Sửa khi đổi môi trường chạy. Không gửi file này lên Git hoặc chia sẻ khóa thật. |
 | `.gitignore` | Quy định file nào trong apps/api không được Git theo dõi, ví dụ `.env`, cache Python và `node_modules`. | Sửa khi dự án sinh thêm file tạm hoặc file bí mật. |
-| `app.py` | Điểm vào Flask. Hàm `create_app()` tạo ứng dụng, cấu hình CORS, đăng ký các blueprint và cung cấp `/` cùng `/health`. Biến `app` là điểm vào WSGI. File này không tự kết nối hay sửa database. | Sửa khi thêm một nhóm route mới, đổi cấu hình Flask chung hoặc thêm health check. Không đặt nghiệp vụ/SQL ở đây. |
-| `requirements.txt` | Danh sách thư viện Python cần cài: Flask, CORS, JWT, bcrypt, PostgreSQL, ChromaDB, YAML… | Sửa khi thêm/bỏ package. Nên ghim phiên bản trước khi deploy production. |
+| `asgi.py` | Điểm vào FastAPI. `create_asgi_app()` đăng ký router, CORS, xử lý lỗi auth, `/` và `/health`. | Sửa khi thêm router hoặc đổi cấu hình HTTP chung. |
+| `app.py` | Chạy Uvicorn local theo `HOST`, `PORT` và `APP_DEBUG`. | Sửa khi đổi cách chạy local. |
+| `requirements.txt` | Dependency Python cho FastAPI, JWT, mật khẩu, PostgreSQL, ChromaDB và YAML. | Sửa khi thêm hoặc bỏ package. |
 | `docs/architecture/backend-architecture.md` | Ghi quy tắc phụ thuộc giữa route/controller/service/repository, ranh giới các module RAG, lệnh kiểm tra và nợ kỹ thuật. | Đọc trước khi refactor; cập nhật khi kiến trúc thay đổi. |
 | `docs/architecture/backend-file-guide.md` | Chính là tài liệu này: bản đồ giải thích từng file cho người đọc code. | Cập nhật khi thêm, xóa hoặc đổi trách nhiệm của file. |
 | `__pycache__/` và `*.pyc` | Bytecode Python sinh tự động để import nhanh hơn. Không phải mã nguồn. | Không sửa và không commit. Có thể xóa khi server đã dừng; Python sẽ tự tạo lại. |
@@ -69,29 +70,29 @@ POST /api/v1/chat/ask
 | `core/settings.py` | Đọc cấu hình ứng dụng cơ bản từ environment: `APP_ENV`, debug, host, port và CORS origins. Có class `Settings` để truyền cấu hình rõ ràng vào application factory. | `app.py`, test application factory. |
 | `infrastructure/database/connection.py` | Chuẩn hóa `DATABASE_URL`, bổ sung SSL cho Supabase, tạo connection pool psycopg2 và cung cấp `get_connection()`, `fetch_one()`, `fetch_all()`, `execute()`. | Tất cả repository và database bootstrap. |
 
-Lưu ý: `core/settings.py` hiện quản lý cấu hình Flask chung; một số biến RAG/provider vẫn được đọc trực tiếp trong service tương ứng.
+Các biến riêng của RAG và provider được đọc trong service tương ứng.
 
 ## 4. Khai báo URL API
 
-Route chỉ nên khai báo URL, HTTP method, middleware và controller đích.
+Router khai báo URL, HTTP method, dependency và controller đích.
 
 | File | Endpoint được khai báo | Controller/middleware liên quan |
 |---|---|---|
-| `modules/auth/routes.py` | `POST /register`, `POST /login`, `GET /me`, `POST /logout`, `PUT /change-password`, `PUT /profile` dưới prefix `/api/v1/auth`. | `modules/auth/controller.py`, `modules/auth/middleware.py (require_auth)`. |
+| `modules/auth/routes.py` | Các endpoint tài khoản và phiên dưới prefix `/api/v1/auth`. [Hợp đồng API](api-contract.md) | `modules/auth/controller.py`, `modules/auth/account_controller.py`. |
 | `modules/chat/routes.py` | `POST /ask`, `POST /feedback`, `GET /status` dưới prefix `/api/v1/chat`. | `modules/chat/controller.py`. |
 | `modules/games/routes.py` | `POST /` để lưu lượt chơi và `GET /me` để lấy lịch sử dưới prefix `/api/v1/game-sessions`. | `modules/games/controller.py`; cả hai yêu cầu đăng nhập. |
-| `modules/leaderboard/routes.py` | `GET /` dưới prefix `/api/v1/leaderboard`. | `modules/leaderboard/controller.py`; dùng `optional_auth` để vẫn xem được khi chưa đăng nhập. |
+| `modules/leaderboard/routes.py` | `GET /` dưới prefix `/api/v1/leaderboard`. | `modules/leaderboard/controller.py` dùng dependency `OptionalUser` cho khách và người đã đăng nhập. |
 | `modules/progression/routes.py` | `GET /me` dưới prefix `/api/v1/progression`. | `modules/progression/controller.py`; yêu cầu đăng nhập. |
 
 Khi thêm API mới, tạo controller/service trước rồi mới nối URL ở đây. Không viết SQL hoặc xử lý dữ liệu dài trong route.
 
 ## 5. Lớp HTTP
 
-Controller biết Flask request/response nhưng không nên chứa SQL hoặc nghiệp vụ phức tạp.
+Controller nhận dữ liệu HTTP từ FastAPI và gọi service.
 
 | File | Tác dụng | Gọi service nào |
 |---|---|---|
-| `modules/auth/controller.py` | Đọc JSON đăng ký/đăng nhập/cập nhật hồ sơ/đổi mật khẩu, lấy `g.current_user`, chuyển `AuthError` thành JSON và status code. | `modules/auth/service.py`. |
+| `modules/auth/controller.py` | Nhận JSON bằng Pydantic, lấy `CurrentIdentity` qua dependency và đặt cookie phiên. `asgi.py` chuyển `AuthError` thành JSON và status code. | `modules/auth/service.py`. |
 | `modules/chat/controller.py` | Tạo/kiểm tra request ID, xử lý `/ask`, `/feedback`, `/status`, thêm `X-Request-ID`, ghi lỗi kỹ thuật có cấu trúc và không lộ chi tiết provider ra client. | `modules/chat/service.py`, `modules/chat/analytics.py`. |
 | `modules/games/controller.py` | Nhận kết quả game, trả status `201`, lấy lịch sử chơi và chuyển `GameSessionError` thành response. | `modules/games/service.py`. |
 | `modules/leaderboard/controller.py` | Đọc query `scope`, `limit`, `period`, `group`, lấy user tùy chọn và trả bảng xếp hạng. | `modules/leaderboard/service.py`. |
@@ -101,7 +102,7 @@ Controller biết Flask request/response nhưng không nên chứa SQL hoặc ng
 
 | File | Tác dụng | Điểm cần nhớ |
 |---|---|---|
-| `modules/auth/middleware.py` | Đọc Bearer JWT, kiểm tra chữ ký/hết hạn, tải user từ database và gắn vào `flask.g.current_user`. Cung cấp `require_auth` và `optional_auth`. | `require_auth` chặn request thiếu/sai token; `optional_auth` cho khách đi tiếp nhưng vẫn nhận diện user nếu token hợp lệ. |
+| `modules/auth/middleware.py` | Cung cấp dependency `RequiredUser` và `OptionalUser` cho router nghiệp vụ. | `identity.py` kiểm tra Bearer JWT và tải người dùng từ phiên PostgreSQL còn hiệu lực. |
 
 ## 7. Nghiệp vụ chính
 
@@ -151,7 +152,7 @@ Controller biết Flask request/response nhưng không nên chứa SQL hoặc ng
 
 ## 8. Giao tiếp PostgreSQL
 
-Repository trả row từ database cho service; không nên tự tạo Flask response.
+Repository trả row từ database cho service.
 
 | File | Tác dụng | Bảng chính |
 |---|---|---|
@@ -167,10 +168,10 @@ Repository trả row từ database cho service; không nên tự tạo Flask res
 | File | Tác dụng | Cách dùng |
 |---|---|---|
 | `database/__init__.py` | Đánh dấu package database. | Python import system. |
-| `infrastructure/database/bootstrap.py` | Đọc toàn bộ `infrastructure/database/schema.sql` và thực thi khi người vận hành chủ động gọi. Import Flask không chạy file này. | Được `scripts/init_database.py` gọi. |
+| `infrastructure/database/bootstrap.py` | Đọc schema SQL và thực thi khi người vận hành chủ động gọi. | Được `scripts/init_database.py` gọi. |
 | `infrastructure/database/schema.sql` | Tạo bảng/index/view, seed game/level/quiz/achievement, bổ sung `class_group` và đồng bộ một số dữ liệu. Các bảng chính: `users`, `games`, `game_levels`, `game_questions`, `game_sessions`, `user_game_stats`, `achievements`, `user_achievements`, `rag_interaction_logs`; có `leaderboard_view`. | Chạy bằng `python scripts/init_database.py`. Hiện là schema idempotent kèm seed, chưa phải migration history. |
 
-Không sửa database bằng cách đặt `cursor.execute()` trong `app.py`. Khi schema lớn hơn, nên chuyển thay đổi mới sang Alembic/Flask-Migrate.
+Áp dụng thay đổi schema qua script khởi tạo tường minh.
 
 ## 10. Thư mục `scripts` — các lệnh vận hành chủ động
 
@@ -310,7 +311,7 @@ Quy tắc an toàn:
 
 | Nhu cầu | Bắt đầu từ file | Các file thường liên quan |
 |---|---|---|
-| Thêm endpoint mới | `routes/*_routes.py` | controller, service, repository tương ứng; đăng ký blueprint trong `app.py` nếu là nhóm mới. |
+| Thêm endpoint mới | `modules/<module>/routes.py` | Controller, service và repository tương ứng. Đăng ký router trong `asgi.py` nếu là nhóm mới. |
 | Sửa quy tắc đăng nhập/hồ sơ | `modules/auth/service.py` | `modules/auth/controller.py`, `modules/auth/repository.py`, `modules/auth/middleware.py`. |
 | Sửa cách lưu điểm | `modules/games/service.py` | `modules/games/session_repository.py`, `infrastructure/database/schema.sql`, frontend game. |
 | Sửa cách xếp hạng | `modules/leaderboard/service.py` | `modules/leaderboard/repository.py`, `modules/progression/service.py`. |
@@ -322,11 +323,11 @@ Quy tắc an toàn:
 | Đổi prompt/model sinh câu trả lời | `infrastructure/ai/gemini_generation.py` | `modules/chat/service.py`, test citation và đánh giá end-to-end. |
 | Sửa metadata/chunk knowledge | `modules/chat/rag/knowledge_pipeline.py` | manifest service, audit, benchmark và ingest V3. |
 | Sửa bảng database | `infrastructure/database/schema.sql` | repository/service liên quan; chạy `scripts/init_database.py`. |
-| Sửa triển khai | [Hướng dẫn triển khai](../operations/deployment.md) và biến môi trường | `app.py`, `core/settings.py`. |
+| Sửa triển khai | [Hướng dẫn triển khai](../operations/deployment.md) và biến môi trường | `asgi.py`, `app.py`, `core/settings.py`. |
 
 ## 17. Thứ tự đọc code dành cho người mới
 
-1. Đọc `app.py` để biết những nhóm API nào tồn tại.
+1. Đọc `asgi.py` để biết những nhóm API nào tồn tại.
 2. Chọn một file trong `routes` để biết URL gọi controller nào.
 3. Mở controller tương ứng để thấy dữ liệu HTTP được lấy ra sao.
 4. Mở service tương ứng để hiểu quy tắc nghiệp vụ.

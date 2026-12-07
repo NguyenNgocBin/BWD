@@ -3,9 +3,9 @@ import {
     FilesetResolver,
 } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
 
-const BACKEND_ORIGIN = "http://localhost:5000";
-const GAME_SESSION_API_URL = `${BACKEND_ORIGIN}/api/v1/game-sessions/`;
-const LEADERBOARD_API_URL = `${BACKEND_ORIGIN}/api/v1/leaderboard/?scope=codechayquiz&limit=10`;
+const auth = window.DongSonAuth;
+const GAME_SESSION_API_URL = "/api/v1/game-sessions/";
+const LEADERBOARD_API_URL = `${auth.apiOrigin}/api/v1/leaderboard/?scope=codechayquiz&limit=10`;
 
 const CHAPTERS = [
     {
@@ -119,36 +119,9 @@ let lastVideoTime = -1;
 
 totalQuestionEl.textContent = QUESTIONS.length;
 
-function getStoredAuth() {
-    const token = localStorage.getItem("authToken") || sessionStorage.getItem("authToken");
-    const rawUser = localStorage.getItem("authUser") || sessionStorage.getItem("authUser");
-
-    let user = null;
-    if (rawUser) {
-        try {
-            user = JSON.parse(rawUser);
-        } catch (error) {
-            user = null;
-        }
-    }
-
-    return { token, user };
-}
-
 function persistUserTotalScore(nextTotalScore) {
-    ["localStorage", "sessionStorage"].forEach((storageName) => {
-        const storage = window[storageName];
-        const rawUser = storage.getItem("authUser");
-        if (!rawUser) return;
-
-        try {
-            const user = JSON.parse(rawUser);
-            user.total_score = nextTotalScore;
-            storage.setItem("authUser", JSON.stringify(user));
-        } catch (error) {
-            // Bo qua auth user loi dinh dang.
-        }
-    });
+    const user = auth.getUser();
+    if (user) auth.setUser({ ...user, total_score: nextTotalScore });
 }
 
 async function renderQuizLeaderboard() {
@@ -198,8 +171,8 @@ async function submitQuizSession() {
     if (sessionSaved) return false;
 
     sessionSaved = true;
-    const { token } = getStoredAuth();
-    if (!token) {
+    const user = auth.getUser() || await auth.loadSession().catch(() => null);
+    if (!user) {
         return false;
     }
 
@@ -219,11 +192,10 @@ async function submitQuizSession() {
     };
 
     try {
-        const response = await fetch(GAME_SESSION_API_URL, {
+        const response = await auth.authenticatedFetch(GAME_SESSION_API_URL, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
-                Authorization: `Bearer ${token}`,
             },
             body: JSON.stringify(payload),
         });
@@ -447,7 +419,7 @@ async function endGame() {
     }
 
     const synced = await submitQuizSession();
-    const unsyncedMessage = getStoredAuth().token
+    const unsyncedMessage = auth.getUser()
         ? "Không thể đồng bộ điểm với máy chủ. Hãy kiểm tra kết nối rồi thử lại."
         : "Điểm chưa được đồng bộ. Hãy đăng nhập để lưu điểm, lịch sử và thứ hạng.";
     feedbackEl.textContent = synced

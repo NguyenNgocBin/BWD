@@ -4,9 +4,8 @@
     }
     window.__BXH_PAGE_INITIALIZED__ = true;
 
-    const BACKEND_ORIGIN = "http://localhost:5000";
-    const AUTH_API_BASE_URL = `${BACKEND_ORIGIN}/api/v1/auth`;
-    const LEADERBOARD_API_URL = `${BACKEND_ORIGIN}/api/v1/leaderboard/`;
+    const auth = window.DongSonAuth;
+    const LEADERBOARD_API_URL = "/api/v1/leaderboard/";
     const DEFAULT_AVATAR = "../assets/images/chim-lac-pattern.png";
     const ACTIVE_SCOPE_STORAGE_KEY = "dongsonLeaderboardActiveScope";
     const PODIUM_AVATARS = [
@@ -103,7 +102,6 @@
     let activeGroup = "";
     const leaderboardCache = new Map();
     const leaderboardRequestCache = new Map();
-    const currentUserCache = new Map();
 
     function isValidScope(scope) {
         return Object.prototype.hasOwnProperty.call(scopeLabels, scope);
@@ -127,22 +125,6 @@
         tabButtons.forEach((button) => {
             button.classList.toggle("active", button.dataset.tab === scope);
         });
-    }
-
-    function getStoredAuth() {
-        const token = localStorage.getItem("authToken") || sessionStorage.getItem("authToken");
-        const rawUser = localStorage.getItem("authUser") || sessionStorage.getItem("authUser");
-
-        let user = null;
-        if (rawUser) {
-            try {
-                user = JSON.parse(rawUser);
-            } catch (error) {
-                user = null;
-            }
-        }
-
-        return { token, user };
     }
 
     function formatScore(value) {
@@ -178,33 +160,13 @@
         return `this.onerror=null;this.src='${fallbackAvatar}'`;
     }
 
-    async function fetchCurrentUser(token) {
-        if (currentUserCache.has(token)) {
-            return currentUserCache.get(token);
-        }
-
-        const response = await fetch(`${AUTH_API_BASE_URL}/me`, {
-            headers: {
-                Authorization: `Bearer ${token}`,
-            },
-        });
-
-        const data = await response.json().catch(() => ({}));
-        if (!response.ok) {
-            throw new Error(data.message || "Không lấy được thông tin người dùng");
-        }
-
-        currentUserCache.set(token, data.user);
-        return data.user;
-    }
-
-    function getLeaderboardCacheKey(scope, token) {
-        return `${scope}::${activePeriod}::${activeGroup}::${token || "guest"}`;
+    function getLeaderboardCacheKey(scope, userId) {
+        return `${scope}::${activePeriod}::${activeGroup}::${userId || "guest"}`;
     }
 
     async function fetchLeaderboard(scope, options = {}) {
-        const { token } = getStoredAuth();
-        const cacheKey = getLeaderboardCacheKey(scope, token);
+        const userId = auth.getUser()?.id;
+        const cacheKey = getLeaderboardCacheKey(scope, userId);
 
         if (!options.forceRefresh && leaderboardCache.has(cacheKey)) {
             return leaderboardCache.get(cacheKey);
@@ -214,13 +176,14 @@
             return leaderboardRequestCache.get(cacheKey);
         }
 
-        const headers = token ? { Authorization: `Bearer ${token}` } : {};
         const params = new URLSearchParams({ scope, limit: "20", period: activePeriod });
         if (activeGroup) params.set("group", activeGroup);
-        const request = fetch(`${LEADERBOARD_API_URL}?${params.toString()}`, {
-            headers,
-            cache: "no-store",
-        })
+        const path = LEADERBOARD_API_URL + "?" + params.toString();
+        const publicRequest = () => fetch(auth.apiOrigin + path, { credentials: "omit", cache: "no-store" });
+        const responsePromise = userId
+            ? auth.authenticatedFetch(path).then((response) => response.status === 401 ? publicRequest() : response)
+            : publicRequest();
+        const request = responsePromise
             .then(async (response) => {
                 const data = await response.json().catch(() => ({}));
 
@@ -457,7 +420,7 @@
         activeScope = scope;
         sessionStorage.setItem(ACTIVE_SCOPE_STORAGE_KEY, scope);
         setActiveButton(scope);
-        const { token, user } = getStoredAuth();
+        const user = auth.getUser();
 
         try {
             const data = await fetchLeaderboard(scope);
@@ -479,18 +442,6 @@
             renderErrorState(scope, user, error);
         }
 
-        if (!token || scope !== "tong") {
-            return;
-        }
-
-        try {
-            const freshUser = await fetchCurrentUser(token);
-            if (scope === activeScope) {
-                ids.stripName.textContent = `Bạn (${freshUser.username})`;
-            }
-        } catch (error) {
-            // Giữ dữ liệu đã render từ leaderboard.
-        }
     }
 
     tabButtons.forEach((btn) => {
@@ -538,13 +489,17 @@
     });
 
     const initialScope = getInitialScope();
-    // Khởi động tải cả bốn tab ngay lập tức. render() sẽ dùng lại chính Promise
-    // đang chạy nên không tạo request trùng cho tab hiện tại.
-    Object.keys(scopeLabels).forEach((scope) => {
-        fetchLeaderboard(scope).catch(() => {
-            // Tab lỗi vẫn được render() xử lý khi người dùng mở tab đó.
+    auth.loadSession().catch(() => null).then(() => {
+        let userId = auth.getUser()?.id;
+        window.addEventListener("dongson:auth-changed", () => {
+            const latestUserId = auth.getUser()?.id;
+            if (latestUserId === userId) return;
+            userId = latestUserId;
+            leaderboardCache.clear();
+            render(activeScope);
         });
+        Object.keys(scopeLabels).forEach((scope) => fetchLeaderboard(scope).catch(() => {}));
+        render(initialScope);
     });
-    render(initialScope);
     initLazyCardAnimation();
 })();

@@ -22,15 +22,18 @@ from museum_api.modules.chat.rag.retrieval import build_rag_context
 
 class ApplicationFactoryTests(unittest.TestCase):
     def test_app_factory_has_health_route_without_database_side_effect(self):
-        from app import create_app
+        from fastapi.testclient import TestClient
+
+        from asgi import create_asgi_app
 
         settings = Settings(debug=False, cors_origins="*")
         with mock.patch("museum_api.infrastructure.database.connection.get_connection") as get_connection:
-            application = create_app(settings)
-            response = application.test_client().get("/health")
+            application = create_asgi_app(runtime_settings=settings)
+            with TestClient(application) as client:
+                response = client.get("/health")
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.get_json(), {"status": "ok"})
+        self.assertEqual(response.json(), {"status": "ok"})
         self.assertFalse(application.debug)
         get_connection.assert_not_called()
 

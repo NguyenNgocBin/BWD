@@ -5,9 +5,9 @@ const LEVELS = {
 };
 
 const MAX_TIME = 60;
-const BACKEND_ORIGIN = "http://localhost:5000";
-const GAME_SESSION_API_URL = `${BACKEND_ORIGIN}/api/v1/game-sessions/`;
-const LEADERBOARD_API_URL = `${BACKEND_ORIGIN}/api/v1/leaderboard/?scope=puzzle&limit=10`;
+const auth = window.DongSonAuth;
+const GAME_SESSION_API_URL = "/api/v1/game-sessions/";
+const LEADERBOARD_API_URL = `${auth.apiOrigin}/api/v1/leaderboard/?scope=puzzle&limit=10`;
 
 const scoreEl = document.getElementById("score-value");
 const comboEl = document.getElementById("combo-value");
@@ -49,36 +49,9 @@ const state = {
     sessionStartedAt: null,
 };
 
-function getStoredAuth() {
-    const token = localStorage.getItem("authToken") || sessionStorage.getItem("authToken");
-    const rawUser = localStorage.getItem("authUser") || sessionStorage.getItem("authUser");
-
-    let user = null;
-    if (rawUser) {
-        try {
-            user = JSON.parse(rawUser);
-        } catch (error) {
-            user = null;
-        }
-    }
-
-    return { token, user };
-}
-
 function persistUserTotalScore(nextTotalScore) {
-    ["localStorage", "sessionStorage"].forEach((storageName) => {
-        const storage = window[storageName];
-        const rawUser = storage.getItem("authUser");
-        if (!rawUser) return;
-
-        try {
-            const user = JSON.parse(rawUser);
-            user.total_score = nextTotalScore;
-            storage.setItem("authUser", JSON.stringify(user));
-        } catch (error) {
-            // Bo qua auth user loi dinh dang.
-        }
-    });
+    const user = auth.getUser();
+    if (user) auth.setUser({ ...user, total_score: nextTotalScore });
 }
 
 function setSwitchLevelBtnVisible(visible) {
@@ -130,8 +103,8 @@ async function submitPuzzleSession(success) {
     if (!state.runActive || state.sessionSaved) return false;
 
     state.sessionSaved = true;
-    const { token } = getStoredAuth();
-    if (!token) {
+    const user = auth.getUser() || await auth.loadSession().catch(() => null);
+    if (!user) {
         return false;
     }
 
@@ -151,11 +124,10 @@ async function submitPuzzleSession(success) {
     };
 
     try {
-        const response = await fetch(GAME_SESSION_API_URL, {
+        const response = await auth.authenticatedFetch(GAME_SESSION_API_URL, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
-                Authorization: `Bearer ${token}`,
             },
             body: JSON.stringify(payload),
         });
@@ -532,7 +504,7 @@ async function endLevel(success) {
         setSwitchLevelBtnVisible(false);
         updateHUD();
         const synced = await submitPuzzleSession(false);
-        const unsyncedMessage = getStoredAuth().token
+        const unsyncedMessage = auth.getUser()
             ? "Không thể đồng bộ điểm với máy chủ. Hãy kiểm tra kết nối rồi thử lại."
             : "Điểm chưa được đồng bộ. Hãy đăng nhập để lưu điểm, lịch sử và thứ hạng.";
         finishRun();
@@ -559,7 +531,7 @@ async function endLevel(success) {
         setStatus(`Hoàn thành Level ${state.currentLevel}! +${speedBonus} thưởng tốc độ, +50 thưởng hoàn thành.`);
     } else {
         const synced = await submitPuzzleSession(true);
-        const unsyncedMessage = getStoredAuth().token
+        const unsyncedMessage = auth.getUser()
             ? "Không thể đồng bộ điểm với máy chủ. Hãy kiểm tra kết nối rồi thử lại."
             : "Điểm chưa được đồng bộ. Hãy đăng nhập để lưu điểm, lịch sử và thứ hạng.";
         finishRun();
