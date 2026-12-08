@@ -40,14 +40,14 @@
             <div class="container hero-grid">
                 <div class="hero-copy">
                     <p class="kicker">⊙ Nghi thức nhập cuộc · Di sản Đông Sơn</p>
-                    <h1>Trò chơi<br><span>Đông Sơn</span></h1>
+                    <h1 data-motion-enter>Trò chơi<br><span>Đông Sơn</span></h1>
                     <p>
                         Chơi thật vui, học thật nhanh qua những thử thách trí tuệ lấy cảm hứng từ nền văn minh Việt cổ.
                         Khám phá bí mật của những báu vật quốc gia.
                     </p>
                     <div class="hero-actions">
-                        <a class="btn-primary" href="#game-list">Chơi ngay</a>
-                        <a class="btn-ghost" href="#howto">Khám phá trò chơi</a>
+                        <a class="btn-primary" data-motion-press href="#game-list">Chơi ngay</a>
+                        <a class="btn-ghost" data-motion-press href="#howto">Khám phá trò chơi</a>
                     </div>
                 </div>
 
@@ -80,21 +80,21 @@
             <div class="container">
                 <h2 class="section-title">Chơi như thế nào?</h2>
                 <div class="howto-grid">
-                    <article class="howto-item">
+                    <article class="howto-item" data-motion="rise">
                         <span class="step-number">01</span>
                         <span class="step-icon">✦</span>
                         <h3>Trả lời chính xác</h3>
                         <p>Mỗi câu hỏi là một mảnh ghép kiến thức lịch sử và văn hóa, ai lẹ mắt sẽ về đích trước.</p>
                     </article>
 
-                    <article class="howto-item">
+                    <article class="howto-item" data-motion="rise" data-motion-delay="1">
                         <span class="step-number">02</span>
                         <span class="step-icon">◈</span>
                         <h3>Hoàn thành thử thách</h3>
                         <p>Vượt qua các chặng chơi ghép hình, lật thẻ ghi nhớ và bứt điểm trong đồng hồ đếm ngược.</p>
                     </article>
 
-                    <article class="howto-item">
+                    <article class="howto-item" data-motion="rise" data-motion-delay="2">
                         <span class="step-number">03</span>
                         <span class="step-icon">◎</span>
                         <h3>Nhận thưởng</h3>
@@ -106,7 +106,7 @@
 
         <section class="game-list-section" id="game-list">
             <div class="container">
-                <div class="section-head">
+                <div class="section-head" data-motion="rise">
                     <div>
                         <h2 class="section-title big">Chọn trò chơi em thích</h2>
                         <p>Mỗi trò chơi là một hành trình trí tuệ đầy thú vị.</p>
@@ -118,9 +118,9 @@
                 </div>
 
                 <div class="games-track" id="gamesTrack">
-                    <article class="game-card" data-game-status="ready">
+                    <article class="game-card" data-motion="visual" data-game-status="ready">
                         <div class="game-media">
-                            <img src="../assets/images/dongsonz3.jpg" alt="Trò chơi lật thẻ họa tiết">
+                            <img loading="lazy" decoding="async" width="724" height="543" src="../assets/images/dongsonz3.jpg" alt="Trò chơi lật thẻ họa tiết">
                         </div>
                         <div class="game-body">
                             <span class="game-eyebrow">Ghi nhớ</span>
@@ -134,13 +134,13 @@
                                 <span><b>2</b> phút</span>
                                 <span><b>Dễ</b></span>
                             </div>
-                            <a href="./game/motif-hunt.html" class="card-btn">Chơi ngay</a>
+                            <a href="./game/motif-hunt.html" class="card-btn" data-motion-press>Chơi ngay</a>
                         </div>
                     </article>
 
-                    <article class="game-card" data-game-status="ready">
+                    <article class="game-card" data-motion="visual" data-motion-delay="1" data-game-status="ready">
                         <div class="game-media">
-                            <img src="../assets/images/dongsonz2.png" alt="Trò chơi ghép hình trống đồng">
+                            <img loading="lazy" decoding="async" width="1014" height="625" src="../assets/images/dongsonz2.png" alt="Trò chơi ghép hình trống đồng">
                         </div>
                         <div class="game-body">
                             <span class="game-eyebrow">Khéo léo</span>
@@ -151,13 +151,13 @@
                                 <span><b>3</b> cấp độ</span>
                                 <span><b>Trung bình</b></span>
                             </div>
-                            <a href="./game/puzzle.html" class="card-btn">Chơi ngay</a>
+                            <a href="./game/puzzle.html" class="card-btn" data-motion-press>Chơi ngay</a>
                         </div>
                     </article>
 
-                    <article class="game-card" data-game-status="ready">
+                    <article class="game-card" data-motion="visual" data-motion-delay="2" data-game-status="ready">
                         <div class="game-media">
-                            <img src="../assets/images/dongsonz4.png" alt="Trò chơi đúng hay sai">
+                            <img loading="lazy" decoding="async" width="806" height="408" src="../assets/images/dongsonz4.png" alt="Trò chơi đúng hay sai">
                         </div>
                         <div class="game-body">
                             <span class="game-eyebrow">Kiến thức</span>
@@ -168,7 +168,7 @@
                                 <span><b>25</b> câu</span>
                                 <span><b>Khó</b></span>
                             </div>
-                            <a href="./game/codechayquiz.html" class="card-btn">Chơi ngay</a>
+                            <a href="./game/codechayquiz.html" class="card-btn" data-motion-press>Chơi ngay</a>
                         </div>
                     </article>
                 </div>
@@ -177,7 +177,7 @@
 
         <section class="challenge-section" id="timeline">
             <div class="container challenge-grid">
-                <article class="challenge-main">
+                <article class="challenge-main" data-motion="left">
                     <p class="tag">Thử thách có hạn</p>
                     <h2>Thử thách hôm nay</h2>
                     <p>
@@ -224,7 +224,7 @@
             <div class="container cta-wrap">
                 <h2>Sẵn sàng bắt đầu hành trình của em?</h2>
                 <p>Những bí mật của tổ tiên đang chờ em khám phá qua từng vòng chơi đầy kịch tính.</p>
-                <a href="#game-list" class="btn-primary">Bắt đầu chơi ngay</a>
+                <a href="#game-list" class="btn-primary" data-motion-press>Bắt đầu chơi ngay</a>
                 <small>Tham gia cùng hơn 10.000 nhà khảo cổ nhí.</small>
             </div>
         </section>
@@ -253,6 +253,7 @@
         </div>
     </footer>
 
+    <script src="../scripts/shared/scroll-reveal.js" defer></script>
     <script src="../scripts/shared/auth-ui.js"></script>
     <script src="../scripts/features/games.js"></script>
     <script src="../scripts/shared/chatbox-ui.js"></script>

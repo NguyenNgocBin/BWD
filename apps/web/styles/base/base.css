@@ -20,6 +20,8 @@
     --radius-md: 12px;
     --radius-lg: 16px;
     --radius-pill: 999px;
+    --motion-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --motion-ease-reveal: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* RESET */
@@ -27,10 +29,6 @@
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-}
-
-html {
-    scroll-behavior: smooth;
 }
 
 body {
@@ -43,6 +41,33 @@ body {
 img {
     display: block;
     width: 100%;
+}
+
+img[loading="lazy"] {
+    height: auto;
+}
+
+img.is-image-loading {
+    background-color: #71513a;
+    color: transparent;
+}
+
+img.is-image-visible {
+    animation: lazy-image-reveal 620ms var(--motion-ease-out) var(--motion-delay, 0ms) backwards;
+}
+
+@keyframes lazy-image-reveal {
+    from { opacity: 0.28; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    img.is-image-loading {
+        animation: lazy-image-pulse 900ms ease-in-out 4;
+    }
+}
+
+@keyframes lazy-image-pulse {
+    50% { opacity: 0.56; }
 }
 
 a {
@@ -61,4 +86,60 @@ button {
 .container {
     width: min(1320px, calc(100% - 64px));
     margin: 0 auto;
+}
+
+[data-motion-press]:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+}
+
+[data-motion-enter],
+[data-motion].is-motion-visible {
+    animation: motion-reveal var(--motion-duration, 560ms) var(--motion-ease-reveal)
+        var(--motion-delay, 0ms) backwards;
+}
+
+[data-motion].is-motion-visible:focus-within {
+    animation: none;
+}
+
+[data-motion-delay="1"] { --motion-delay: 70ms; }
+[data-motion-delay="2"] { --motion-delay: 140ms; }
+[data-motion-delay="3"] { --motion-delay: 210ms; }
+
+@media (prefers-reduced-motion: no-preference) {
+    :root {
+        --motion-duration: 760ms;
+        --motion-rise: 0 22px;
+    }
+
+    html {
+        scroll-behavior: smooth;
+    }
+
+    [data-motion="visual"] {
+        --motion-scale: 0.97;
+    }
+
+    [data-motion-press]:active {
+        scale: 0.98;
+    }
+}
+
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+    [data-motion="left"] {
+        --motion-start: -16px 0;
+    }
+
+    [data-motion="right"] {
+        --motion-start: 16px 0;
+    }
+}
+
+@keyframes motion-reveal {
+    from {
+        opacity: 0.54;
+        translate: var(--motion-start, var(--motion-rise, none));
+        scale: var(--motion-scale, none);
+    }
 }

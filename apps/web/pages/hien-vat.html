@@ -29,17 +29,17 @@
 
     <main class="artifact-detail-main">
         <section class="artifact-hero container">
-            <div class="artifact-image"><img id="artifactImage" src="../assets/images/TrongDong.png" alt="Hiện vật Đông Sơn"></div>
+            <div class="artifact-image" data-motion="visual"><img id="artifactImage" src="../assets/images/TrongDong.png" alt="Hiện vật Đông Sơn"></div>
             <div class="artifact-intro">
                 <p class="artifact-kicker" id="artifactType">Hiện vật Đông Sơn</p>
-                <h1 id="artifactTitle">Đang tải hiện vật...</h1>
+                <h1 data-motion-enter id="artifactTitle">Đang tải hiện vật...</h1>
                 <p id="artifactSummary"></p>
                 <dl class="artifact-facts">
                     <div><dt>Niên đại</dt><dd id="artifactEra">—</dd></div>
                     <div><dt>Nơi phát hiện</dt><dd id="artifactFound">—</dd></div>
                     <div><dt>Nơi lưu giữ</dt><dd id="artifactMuseum">—</dd></div>
                 </dl>
-                <a class="artifact-map-link" id="artifactMapLink" href="./Map.html">Xem trên bản đồ →</a>
+                <a class="artifact-map-link" data-motion-press id="artifactMapLink" href="./Map.html">Xem trên bản đồ →</a>
             </div>
         </section>
 
@@ -55,6 +55,7 @@
             <nav id="artifactNavigation" aria-label="Danh sách hiện vật"></nav>
         </section>
     </main>
+    <script src="../scripts/shared/scroll-reveal.js" defer></script>
     <script src="../scripts/shared/auth-ui.js"></script>
     <script src="../scripts/features/artifact-detail.js"></script>
     <script src="../scripts/shared/chatbox-ui.js"></script>

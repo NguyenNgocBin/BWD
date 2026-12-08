@@ -15,8 +15,7 @@
 </head>
 
 <body>
-    <div id="scroll-progress"></div>
-    <canvas id="home-particles"></canvas>
+    <div id="scroll-progress" aria-hidden="true"></div>
     <header class="header dongson-header">
         <div class="nav container">
             <a class="logo dongson-logo" href="./index.html" aria-label="Về trang chủ Đông Sơn">
@@ -45,7 +44,8 @@
 
     <main>
         <section class="hero" id="hero">
-            <video class="hero-video" autoplay muted loop playsinline preload="auto" aria-hidden="true">
+            <video id="hero-background-video" class="hero-video" autoplay muted loop playsinline preload="auto"
+                poster="assets/images/home-motifs/trongdongbg.jpg" aria-hidden="true">
                 <source src="assets/videos/background.mp4" type="video/mp4">
             </video>
             <div class="hero-overlay"></div>
@@ -54,16 +54,18 @@
                 <div class="hero-content">
                     <p class="hero-subtitle">Bảo tàng số Đông Sơn</p>
                     <h1 class="hero-title">
-                        <span>Trống Đồng</span>
-                        <span>Đông Sơn</span>
+                        <span data-motion-enter>Trống Đồng</span>
+                        <span data-motion-enter data-motion-delay="1">Đông Sơn</span>
                     </h1>
-                    <p class="hero-desc">
+                    <p class="hero-desc" data-motion-enter data-motion-delay="2">
                         Không gian học tập tương tác về di sản Việt cổ, nơi hoa văn, nghi lễ, đời sống cộng đồng và
                         kỹ thuật đúc đồng được kể lại bằng trải nghiệm số.
                     </p>
                     <div class="hero-actions">
-                        <a href="./pages/hocvui.html" class="hero-btn">Học nhanh 3 phút</a>
-                        <a href="./pages/tailieu.html" class="btn-secondary">Xem tài liệu</a>
+                        <a href="./pages/hocvui.html" class="hero-btn" data-motion-press>Học nhanh 3 phút</a>
+                        <a href="./pages/tailieu.html" class="btn-secondary" data-motion-press>Xem tài liệu</a>
+                        <button type="button" class="hero-video-toggle" aria-controls="hero-background-video"
+                            aria-label="Phát video nền" data-motion-press hidden></button>
                     </div>
                     <div class="hero-quickstart">
                         <a href="./pages/hocvui.html" class="quickstart-card">
@@ -84,7 +86,7 @@
 
                 <aside class="hero-visual" aria-label="Mặt trống đồng Đông Sơn">
                     <div class="drum-object">
-                        <img src="assets/images/TrongDong.png" alt="Mặt trống đồng Đông Sơn">
+                        <img src="assets/images/TrongDong.png" alt="Mặt trống đồng Đông Sơn" data-motion="drum">
                     </div>
                     <div class="terminal-panel">
                         <div class="terminal-tabs">
@@ -111,7 +113,7 @@
 
         <section class="gateway" id="start">
             <div class="container">
-                <div class="section-intro centered reveal">
+                <div class="section-intro centered" data-motion="rise">
                     <span class="section-label">Bắt đầu từ đâu?</span>
                     <h2>Chọn lối khám phá phù hợp với bạn</h2>
                     <p>
@@ -121,7 +123,7 @@
                 </div>
 
                 <div class="gateway-grid">
-                    <article class="gateway-card reveal reveal-delay-1">
+                    <article class="gateway-card" data-motion="rise" data-motion-delay="1">
                         <div class="gateway-number">01</div>
                         <h3>Vào Học vui trước</h3>
                         <p>
@@ -131,7 +133,7 @@
                         <a href="./pages/hocvui.html" class="gateway-link">Khám phá học vui</a>
                     </article>
 
-                    <article class="gateway-card reveal reveal-delay-2">
+                    <article class="gateway-card" data-motion="rise" data-motion-delay="2">
                         <div class="gateway-number">02</div>
                         <h3>Mở Tài liệu để đọc sâu</h3>
                         <p>
@@ -141,7 +143,7 @@
                         <a href="./pages/tailieu.html" class="gateway-link">Mở trang tài liệu</a>
                     </article>
 
-                    <article class="gateway-card reveal reveal-delay-3">
+                    <article class="gateway-card" data-motion="rise" data-motion-delay="3">
                         <div class="gateway-number">03</div>
                         <h3>Chuyển sang Trò chơi</h3>
                         <p>
@@ -156,7 +158,7 @@
 
         <section class="overview-band" id="history">
             <div class="container overview-grid">
-                <div class="overview-copy reveal reveal--left">
+                <div class="overview-copy" data-motion="left">
                     <span class="section-label">Khám phá nhanh</span>
                     <h2>Trống đồng là một bản ghi bằng hình ảnh</h2>
                     <p>
@@ -175,7 +177,7 @@
                     </a>
                 </div>
 
-                <div class="overview-topics reveal reveal--right">
+                <div class="overview-topics" data-motion="right">
                     <article class="topic-card">
                         <strong>Khái niệm</strong>
                         <h3>Trống đồng là gì?</h3>
@@ -206,7 +208,7 @@
 
         <section class="artifact-showcase" id="artifacts">
             <div class="container">
-                <div class="section-intro reveal">
+                <div class="section-intro" data-motion="rise">
                     <span class="section-label">Hiện vật tiêu biểu</span>
                     <h2>Bốn chiếc trống nên xem đầu tiên</h2>
                     <p>
@@ -217,9 +219,9 @@
                 </div>
 
                 <div class="artifact-grid">
-                    <article class="artifact-card reveal reveal--scale reveal-delay-1">
+                    <article class="artifact-card" data-motion="visual" data-motion-delay="1">
                         <div class="artifact-media">
-                            <img src="assets/images/ngocLu.gif" alt="Trống đồng Ngọc Lũ">
+                            <img loading="lazy" decoding="async" width="457" height="480" src="assets/images/ngocLu.gif" alt="Trống đồng Ngọc Lũ">
                         </div>
                         <div class="artifact-body">
                             <span>Heger I</span>
@@ -232,9 +234,9 @@
                         </div>
                     </article>
 
-                    <article class="artifact-card reveal reveal--scale reveal-delay-2">
+                    <article class="artifact-card" data-motion="visual" data-motion-delay="2">
                         <div class="artifact-media">
-                            <img src="assets/images/hoangha.png" alt="Trống đồng Hoàng Hạ">
+                            <img loading="lazy" decoding="async" width="466" height="480" src="assets/images/hoangha.png" alt="Trống đồng Hoàng Hạ">
                         </div>
                         <div class="artifact-body">
                             <span>Heger I</span>
@@ -247,9 +249,9 @@
                         </div>
                     </article>
 
-                    <article class="artifact-card reveal reveal--scale reveal-delay-3">
+                    <article class="artifact-card" data-motion="visual" data-motion-delay="3">
                         <div class="artifact-media">
-                            <img src="assets/images/coloa.png" alt="Trống đồng Cổ Loa">
+                            <img loading="lazy" decoding="async" width="400" height="413" src="assets/images/coloa.png" alt="Trống đồng Cổ Loa">
                         </div>
                         <div class="artifact-body">
                             <span>Heger I</span>
@@ -262,9 +264,9 @@
                         </div>
                     </article>
 
-                    <article class="artifact-card reveal reveal--scale reveal-delay-4">
+                    <article class="artifact-card" data-motion="visual" data-motion-delay="3">
                         <div class="artifact-media">
-                            <img src="assets/images/dongsonz2.png" alt="Trống đồng Tân Long">
+                            <img loading="lazy" decoding="async" width="1014" height="625" src="assets/images/dongsonz2.png" alt="Trống đồng Tân Long">
                         </div>
                         <div class="artifact-body">
                             <span>Heger II</span>
@@ -282,7 +284,7 @@
 
         <section class="journey" id="experience">
             <div class="container">
-                <div class="section-intro centered reveal">
+                <div class="section-intro centered" data-motion="rise">
                     <span class="section-label">Hành trình trải nghiệm</span>
                     <h2>Đọc để hiểu, nhìn để nhớ, chơi để thuộc</h2>
                     <p>
@@ -292,7 +294,7 @@
                 </div>
 
                 <div class="journey-grid">
-                    <article class="journey-step reveal reveal-delay-1">
+                    <article class="journey-step" data-motion="rise" data-motion-delay="1">
                         <div class="journey-number">1</div>
                         <h3>Bắt đầu bằng câu chuyện</h3>
                         <p>
@@ -301,7 +303,7 @@
                         </p>
                     </article>
 
-                    <article class="journey-step reveal reveal-delay-2">
+                    <article class="journey-step" data-motion="rise" data-motion-delay="2">
                         <div class="journey-number">2</div>
                         <h3>Đi sâu bằng tư liệu</h3>
                         <p>
@@ -310,7 +312,7 @@
                         </p>
                     </article>
 
-                    <article class="journey-step reveal reveal-delay-3">
+                    <article class="journey-step" data-motion="rise" data-motion-delay="3">
                         <div class="journey-number">3</div>
                         <h3>Củng cố bằng trò chơi</h3>
                         <p>
@@ -324,7 +326,7 @@
 
         <section class="play-teaser" id="play">
             <div class="container play-grid">
-                <div class="play-copy reveal reveal--left">
+                <div class="play-copy" data-motion="left">
                     <span class="section-label">Chơi để nhớ lâu</span>
                     <h2>Ba dạng thử thách cho ba kiểu ghi nhớ</h2>
                     <p>
@@ -336,14 +338,14 @@
                         trực quan hơn, dễ nhớ hơn và vui hơn.
                     </p>
                     <div class="play-actions">
-                        <a href="./pages/trochoi.html" class="hero-btn">Vào trò chơi</a>
+                        <a href="./pages/trochoi.html" class="hero-btn" data-motion-press>Vào trò chơi</a>
                         <a href="./pages/hocvui.html" class="ghost-btn">Ôn lại kiến thức</a>
                     </div>
                 </div>
 
                 <div class="play-cards">
-                    <article class="play-card reveal reveal-delay-1">
-                        <img src="assets/images/dongsonz3.jpg" alt="Trò chơi lật thẻ họa tiết">
+                    <article class="play-card" data-motion="rise" data-motion-delay="1">
+                        <img loading="lazy" decoding="async" width="724" height="543" src="assets/images/dongsonz3.jpg" alt="Trò chơi lật thẻ họa tiết">
                         <div class="play-card-body">
                             <strong>Ghi nhớ</strong>
                             <h3>Lật thẻ họa tiết</h3>
@@ -352,8 +354,8 @@
                         </div>
                     </article>
 
-                    <article class="play-card reveal reveal-delay-2">
-                        <img src="assets/images/dongsonz2.png" alt="Trò chơi ghép hình trống đồng">
+                    <article class="play-card" data-motion="rise" data-motion-delay="2">
+                        <img loading="lazy" decoding="async" width="1014" height="625" src="assets/images/dongsonz2.png" alt="Trò chơi ghép hình trống đồng">
                         <div class="play-card-body">
                             <strong>Ghi nhớ</strong>
                             <h3>Ghép hình trống đồng</h3>
@@ -362,8 +364,8 @@
                         </div>
                     </article>
 
-                    <article class="play-card reveal reveal-delay-3">
-                        <img src="assets/images/dongsonz4.png" alt="Trò chơi đúng hay sai">
+                    <article class="play-card" data-motion="rise" data-motion-delay="3">
+                        <img loading="lazy" decoding="async" width="806" height="408" src="assets/images/dongsonz4.png" alt="Trò chơi đúng hay sai">
                         <div class="play-card-body">
                             <strong>Kiểm tra</strong>
                             <h3>Đúng hay Sai?</h3>
@@ -377,7 +379,7 @@
 
         <section class="leaderboard" id="ranking">
             <div class="container">
-                <div class="leaderboard-copy reveal">
+                <div class="leaderboard-copy" data-motion="rise">
                     <span class="section-label">Bảng dẫn đầu</span>
                     <h2 class="leaderboard-title">Xếp hạng tuần này</h2>
                     <p class="leaderboard-note">
@@ -387,7 +389,7 @@
                 </div>
 
                 <div class="leaderboard-stage">
-                    <article class="podium-card podium-side reveal reveal-delay-2">
+                    <article class="podium-card podium-side" data-motion="rise" data-motion-delay="1">
                         <span class="podium-rank">02</span>
                         <span class="podium-avatar">QM</span>
                         <p class="podium-tag">Bứt tốc</p>
@@ -396,7 +398,7 @@
                         <strong class="podium-score">17.520 điểm</strong>
                     </article>
 
-                    <article class="podium-card podium-top reveal reveal-delay-1">
+                    <article class="podium-card podium-top" data-motion="rise">
                         <span class="podium-rank">01</span>
                         <span class="podium-spotlight">Thủ lĩnh tuần</span>
                         <span class="podium-avatar">HM</span>
@@ -406,7 +408,7 @@
                         <strong class="podium-score">18.940 điểm</strong>
                     </article>
 
-                    <article class="podium-card podium-side reveal reveal-delay-3">
+                    <article class="podium-card podium-side" data-motion="rise" data-motion-delay="2">
                         <span class="podium-rank">03</span>
                         <span class="podium-avatar">GB</span>
                         <p class="podium-tag">Ổn định</p>
@@ -423,7 +425,7 @@
                     </div>
 
                     <div class="leaderboard-rest-list">
-                        <div class="leaderboard-rest-item">
+                        <div class="leaderboard-rest-item" data-motion="left">
                             <span class="rest-rank">04</span>
                             <div class="rest-player">
                                 <span class="rest-avatar">HN</span>
@@ -435,7 +437,7 @@
                             <span class="rest-score">12.100 điểm</span>
                         </div>
 
-                        <div class="leaderboard-rest-item">
+                        <div class="leaderboard-rest-item" data-motion="left" data-motion-delay="1">
                             <span class="rest-rank">05</span>
                             <div class="rest-player">
                                 <span class="rest-avatar">TH</span>
@@ -447,7 +449,7 @@
                             <span class="rest-score">10.460 điểm</span>
                         </div>
 
-                        <div class="leaderboard-rest-item">
+                        <div class="leaderboard-rest-item" data-motion="left" data-motion-delay="2">
                             <span class="rest-rank">06</span>
                             <div class="rest-player">
                                 <span class="rest-avatar">DD</span>
@@ -465,7 +467,7 @@
 
         <section class="home-cta">
             <div class="container">
-                <div class="cta-shell reveal reveal--scale">
+                <div class="cta-shell" data-motion="visual">
                     <span class="section-label">Sẵn sàng bắt đầu?</span>
                     <h2>Đi từ hiện vật đến câu chuyện, rồi biến nó thành trải nghiệm</h2>
                     <p>
@@ -473,7 +475,7 @@
                         những trò chơi ngắn để hành trình khám phá trở nên sống động hơn.
                     </p>
                     <div class="cta-actions">
-                        <a href="./pages/tailieu.html" class="hero-btn">Khám phá tài liệu</a>
+                        <a href="./pages/tailieu.html" class="hero-btn" data-motion-press>Khám phá tài liệu</a>
                         <a href="./pages/trochoi.html" class="ghost-btn">Bắt đầu chơi</a>
                     </div>
                 </div>
@@ -505,141 +507,8 @@
             </div>
         </div>
     </footer>
-    <script>
-        /* ── SCROLL PROGRESS BAR ──────────────────────────────── */
-        const progressBar = document.getElementById('scroll-progress');
-        window.addEventListener('scroll', () => {
-            const s = document.documentElement.scrollTop;
-            const h = document.documentElement.scrollHeight - window.innerHeight;
-            progressBar.style.width = (s / h * 100) + '%';
-        }, { passive: true });
-
-        /* ── INTERSECTION OBSERVER — REVEAL ──────────────────── */
-        const revealEls = document.querySelectorAll('.reveal');
-        const revealObs = new IntersectionObserver((entries) => {
-            entries.forEach(e => {
-                if (e.isIntersecting) {
-                    e.target.classList.add('is-visible');
-                    revealObs.unobserve(e.target);
-                }
-            });
-        }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-        revealEls.forEach(el => revealObs.observe(el));
-
-        /* ── PARTICLES CANVAS ────────────────────────────────── */
-        (function () {
-            const canvas = document.getElementById('home-particles');
-            const ctx = canvas.getContext('2d');
-            let W, H, particles = [];
-
-            function resize() {
-                W = canvas.width = window.innerWidth;
-                H = canvas.height = window.innerHeight;
-            }
-            resize();
-            window.addEventListener('resize', resize, { passive: true });
-
-            const GOLD = 'rgba(217,155,40,';
-            const PATINA = 'rgba(155,201,190,';
-            const N = 54;
-
-            for (let i = 0; i < N; i++) {
-                particles.push({
-                    x: Math.random() * window.innerWidth,
-                    y: Math.random() * window.innerHeight,
-                    r: Math.random() * 1.6 + 0.4,
-                    vx: (Math.random() - 0.5) * 0.22,
-                    vy: (Math.random() - 0.5) * 0.22,
-                    alpha: Math.random() * 0.5 + 0.15,
-                    col: Math.random() > 0.4 ? GOLD : PATINA,
-                    flicker: Math.random() * Math.PI * 2,
-                    fSpeed: 0.012 + Math.random() * 0.018,
-                });
-            }
-
-            function draw() {
-                ctx.clearRect(0, 0, W, H);
-                const now = performance.now() * 0.001;
-                for (const p of particles) {
-                    p.x += p.vx;
-                    p.y += p.vy;
-                    if (p.x < -4) p.x = W + 4;
-                    if (p.x > W + 4) p.x = -4;
-                    if (p.y < -4) p.y = H + 4;
-                    if (p.y > H + 4) p.y = -4;
-                    const alpha = p.alpha * (0.6 + 0.4 * Math.sin(now * p.fSpeed * 6 + p.flicker));
-                    ctx.beginPath();
-                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-                    ctx.fillStyle = p.col + alpha + ')';
-                    ctx.fill();
-                }
-                requestAnimationFrame(draw);
-            }
-            draw();
-        })();
-
-        /* ── TILT EFFECT ON CARDS ────────────────────────────── */
-        document.querySelectorAll('.gateway-card, .topic-card, .artifact-card, .journey-step, .play-card').forEach(card => {
-            card.addEventListener('mousemove', (e) => {
-                const r = card.getBoundingClientRect();
-                const x = (e.clientX - r.left) / r.width - 0.5;
-                const y = (e.clientY - r.top) / r.height - 0.5;
-                card.style.transform = `translateY(-7px) rotateX(${(-y * 5).toFixed(2)}deg) rotateY(${(x * 6).toFixed(2)}deg)`;
-            });
-            card.addEventListener('mouseleave', () => {
-                card.style.transform = '';
-            });
-        });
-
-        /* ── PODIUM SCORE COUNT-UP ───────────────────────────── */
-        function countUp(el, target, duration) {
-            const start = performance.now();
-            const update = (now) => {
-                const t = Math.min((now - start) / duration, 1);
-                const ease = 1 - Math.pow(1 - t, 3);
-                el.textContent = Math.round(target * ease).toLocaleString('vi-VN') + ' điểm';
-                if (t < 1) requestAnimationFrame(update);
-            };
-            requestAnimationFrame(update);
-        }
-
-        const podiumObs = new IntersectionObserver((entries) => {
-            entries.forEach(e => {
-                if (!e.isIntersecting) return;
-                e.target.querySelectorAll('.podium-score').forEach(el => {
-                    const raw = parseInt(el.textContent.replace(/\D/g, ''));
-                    countUp(el, raw, 1600);
-                });
-                podiumObs.unobserve(e.target);
-            });
-        }, { threshold: 0.3 });
-
-        const stage = document.querySelector('.leaderboard-stage');
-        if (stage) podiumObs.observe(stage);
-
-        /* ── LEADERBOARD REST-ITEM STAGGER ──────────────────── */
-        const restObs = new IntersectionObserver((entries) => {
-            entries.forEach(e => {
-                if (!e.isIntersecting) return;
-                e.target.querySelectorAll('.leaderboard-rest-item').forEach((item, i) => {
-                    setTimeout(() => {
-                        item.style.opacity = '1';
-                        item.style.transform = 'translateX(0)';
-                    }, i * 100);
-                });
-                restObs.unobserve(e.target);
-            });
-        }, { threshold: 0.15 });
-
-        document.querySelectorAll('.leaderboard-rest').forEach(el => {
-            el.querySelectorAll('.leaderboard-rest-item').forEach(item => {
-                item.style.opacity = '0';
-                item.style.transform = 'translateX(-16px)';
-                item.style.transition = 'opacity 0.5s ease, transform 0.5s cubic-bezier(0.22,1,0.36,1)';
-            });
-            restObs.observe(el);
-        });
-    </script>
+    <script src="scripts/shared/scroll-reveal.js" defer></script>
+    <script src="scripts/features/home-motion.js" defer></script>
     <script src="scripts/shared/auth-ui.js"></script>
     <script src="scripts/shared/chatbox-ui.js"></script>
 </body>

@@ -52,20 +52,20 @@
             <div class="container trienlam-hero-grid">
                 <div class="trienlam-hero-copy">
                     <span class="section-label">Triển lãm trực tuyến</span>
-                    <h1>Bước vào không gian trống đồng Đông Sơn</h1>
+                    <h1 data-motion-enter>Bước vào không gian trống đồng Đông Sơn</h1>
                     <p class="hero-lead">
                         Khám phá các mô hình 3D, quan sát từng dải hoa văn và tiếp tục hành trình trong không gian
                         triển lãm trực tuyến.
                     </p>
 
                     <div class="trienlam-hero-actions">
-                        <a href="#model3d-section" class="hero-enter-btn">Xem mô hình 3D</a>
-                        <a href="#viewer-stage" class="hero-ghost-btn">Triển lãm ảo</a>
+                        <a href="#model3d-section" class="hero-enter-btn" data-motion-press>Xem mô hình 3D</a>
+                        <a href="#viewer-stage" class="hero-ghost-btn" data-motion-press>Triển lãm ảo</a>
                     </div>
                 </div>
 
                 <aside class="trienlam-hero-preview" aria-label="Điểm nhấn triển lãm">
-                    <div class="preview-orbit">
+                    <div class="preview-orbit" data-motion="visual">
                         <img src="../assets/images/TrongDongHV.jpg" alt="Trống đồng Đông Sơn">
                         <div class="preview-badge">
                             <span class="preview-badge-label">Hiện vật tiêu điểm</span>
@@ -84,22 +84,22 @@
 
         <section class="trienlam-highlights" aria-label="Những gì có trong triển lãm">
             <div class="container highlights-grid">
-                <article class="highlight-card">
+                <article class="highlight-card" data-motion="rise">
                     <span class="highlight-index">01</span>
                     <strong>Mô hình 3D tương tác</strong>
                     <p>Chọn hiện vật và mở viewer lớn để quan sát rõ từng lớp tạo hình.</p>
                 </article>
-                <article class="highlight-card">
+                <article class="highlight-card" data-motion="rise" data-motion-delay="1">
                     <span class="highlight-index">02</span>
                     <strong>Quan sát hoa văn chi tiết</strong>
                     <p>Tập trung vào mặt trống, thân trống và dáng khối ở từng phiên bản.</p>
                 </article>
-                <article class="highlight-card">
+                <article class="highlight-card" data-motion="rise" data-motion-delay="2">
                     <span class="highlight-index">03</span>
                     <strong>Triển lãm trực tuyến</strong>
                     <p>Tiếp tục khám phá không gian trưng bày với tour toàn màn hình.</p>
                 </article>
-                <article class="highlight-card">
+                <article class="highlight-card" data-motion="rise" data-motion-delay="3">
                     <span class="highlight-index">04</span>
                     <strong>Ngữ cảnh học tập</strong>
                     <p>Kết nối trải nghiệm thị giác với kiến thức về biểu tượng và hoa văn.</p>
@@ -110,7 +110,7 @@
         <!-- ── MÔ HÌNH 3D TƯƠNG TÁC ────────────────────────────── -->
         <section class="museum3d-section" id="model3d-section">
             <div class="container">
-                <div class="museum3d-header">
+                <div class="museum3d-header" data-motion="rise">
                     <span class="panel-label">Mô hình tương tác</span>
                     <h2>Thư viện hiện vật 3D</h2>
                     <p class="museum3d-desc">
@@ -287,7 +287,7 @@
 
         <section class="trienlam-knowledge" aria-labelledby="knowledge-title">
             <div class="container">
-                <div class="knowledge-header">
+                <div class="knowledge-header" data-motion="rise">
                     <span class="panel-label">Đọc hiện vật</span>
                     <h2 id="knowledge-title">Mỗi hoa văn là một lớp ký ức</h2>
                     <p>Không chỉ là hiện vật nghi lễ, trống đồng còn lưu giữ dấu vết về tư duy, thẩm mỹ và đời sống cộng
@@ -295,19 +295,19 @@
                 </div>
 
                 <div class="knowledge-grid">
-                    <article class="knowledge-card">
+                    <article class="knowledge-card" data-motion="rise">
                         <span class="knowledge-kicker">Biểu tượng</span>
                         <h3>Ngôi sao mặt trời</h3>
                         <p>Thường nằm ở trung tâm mặt trống, gợi nhắc đến nhịp thời gian, chu kỳ tự nhiên và vai trò
                             nghi lễ của hiện vật.</p>
                     </article>
-                    <article class="knowledge-card">
+                    <article class="knowledge-card" data-motion="rise" data-motion-delay="1">
                         <span class="knowledge-kicker">Hoa văn</span>
                         <h3>Chim Lạc và chuyển động</h3>
                         <p>Các vòng chim bay và mô típ lặp lại tạo nên cảm giác chuyển động liên tục, thể hiện nhịp sống
                             và trí tưởng tượng biểu tượng.</p>
                     </article>
-                    <article class="knowledge-card">
+                    <article class="knowledge-card" data-motion="rise" data-motion-delay="2">
                         <span class="knowledge-kicker">Tạo hình</span>
                         <h3>Thân trống và các dải cảnh</h3>
                         <p>Phần thân là nơi dễ đọc nhất để nhận ra kỹ thuật tạo hình, bố cục hoa văn và cách cư dân Đông
@@ -401,6 +401,7 @@
             }
         }
     </script>
+    <script src="../scripts/shared/scroll-reveal.js" defer></script>
     <script src="../scripts/shared/auth-ui.js"></script>
     <script src="../scripts/shared/chatbox-ui.js"></script>
     <script type="module" src="../scripts/features/museum-3d.js?v=20260712-preview-models"></script>

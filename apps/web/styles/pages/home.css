@@ -194,15 +194,12 @@
     filter: saturate(1.02) contrast(1.05) brightness(0.82);
     pointer-events: none;
     transform: scale(1.02);
-    animation: heroVideoDrift 18s ease-in-out infinite alternate;
-    will-change: transform, filter;
 }
 
 .hero-overlay {
     position: absolute;
     inset: 0;
     background: rgba(23, 19, 15, 0.72);
-    animation: heroOverlayPulse 10s ease-in-out infinite;
 }
 
 .home-hero-grid {
@@ -218,15 +215,6 @@
     gap: 54px;
 }
 
-.hero-content,
-.hero-visual {
-    animation: riseIn 0.8s ease both;
-}
-
-.hero-visual {
-    animation-delay: 0.16s;
-}
-
 .hero-content {
     max-width: 760px;
     text-align: left;
@@ -240,8 +228,6 @@
     letter-spacing: 0.18em;
     text-transform: uppercase;
     opacity: 0.9;
-    animation: riseIn 0.72s ease both;
-    animation-delay: 0.08s;
 }
 
 .hero-title {
@@ -258,22 +244,12 @@
 
 .hero-title span {
     display: block;
-    animation: riseIn 0.82s ease both;
-}
-
-.hero-title span:first-child {
-    animation-delay: 0.16s;
-}
-
-.hero-title span:last-child {
-    animation-delay: 0.26s;
 }
 
 .hero-title span:last-child {
     color: #ffd36d;
     font-style: italic;
     text-shadow: 0 0 28px rgba(232, 184, 75, 0.35), 0 2px 6px rgba(0, 0, 0, 0.5);
-    animation: goldBreath 5.8s ease-in-out infinite;
 }
 
 .hero-desc {
@@ -283,8 +259,6 @@
     font-size: clamp(16px, 2vw, 23px);
     font-style: italic;
     opacity: 0.88;
-    animation: riseIn 0.82s ease both;
-    animation-delay: 0.34s;
 }
 
 .hero-actions {
@@ -293,8 +267,31 @@
     align-items: center;
     gap: 14px;
     margin-bottom: 28px;
-    animation: riseIn 0.82s ease both;
-    animation-delay: 0.44s;
+}
+
+.hero-video-toggle {
+    flex: 0 0 44px;
+    height: 44px;
+    border: 1px solid rgba(240, 207, 119, 0.44);
+    border-radius: var(--radius-sm);
+    background: rgba(23, 19, 15, 0.7);
+    color: var(--gold-soft);
+}
+
+.hero-video-toggle::before {
+    content: "";
+    display: block;
+    width: 14px;
+    height: 14px;
+    margin-inline: auto;
+    background: currentColor;
+    clip-path: polygon(15% 0, 100% 50%, 15% 100%);
+}
+
+.hero-video-toggle[data-playing]::before {
+    border-inline: 4px solid currentColor;
+    background: transparent;
+    clip-path: none;
 }
 
 .hero-quickstart {
@@ -313,21 +310,17 @@
     backdrop-filter: blur(8px);
     box-shadow: 0 14px 38px rgba(0, 0, 0, 0.26);
     transition: transform 0.28s ease, border-color 0.28s ease, background 0.28s ease, box-shadow 0.28s ease;
-    animation: riseIn 0.82s ease both;
 }
 
 .quickstart-card:nth-child(1) {
-    animation-delay: 0.54s;
     border-top-color: var(--gold);
 }
 
 .quickstart-card:nth-child(2) {
-    animation-delay: 0.64s;
     border-top-color: #9bc9be;
 }
 
 .quickstart-card:nth-child(3) {
-    animation-delay: 0.74s;
     border-top-color: var(--red-son);
 }
 
@@ -389,17 +382,14 @@
 .drum-object {
     padding: 32px;
     border-top: 3px solid var(--gold);
-    animation: riseIn 0.86s ease both;
-    animation-delay: 0.22s;
 }
 
 .drum-object img {
     aspect-ratio: 1 / 1;
     object-fit: cover;
     filter: saturate(1.04) brightness(0.96);
-    animation: artifactFloat 7s ease-in-out infinite;
+
     transform-origin: center;
-    will-change: transform, filter;
 }
 
 .terminal-tabs {
@@ -416,11 +406,6 @@
     color: var(--gold-soft);
 }
 
-.terminal-panel {
-    animation: riseIn 0.86s ease both;
-    animation-delay: 0.38s;
-}
-
 .status-row {
     display: grid;
     grid-template-columns: 12px 52px 1fr;
@@ -429,19 +414,6 @@
     padding: 13px 14px;
     border-bottom: 1px solid rgba(61, 92, 76, 0.35);
     transition: transform 0.4s ease, background 0.4s ease, opacity 0.4s ease, border-color 0.4s ease;
-    animation: riseIn 0.76s ease both;
-}
-
-.status-row:nth-of-type(2) {
-    animation-delay: 0.52s;
-}
-
-.status-row:nth-of-type(3) {
-    animation-delay: 0.62s;
-}
-
-.status-row:nth-of-type(4) {
-    animation-delay: 0.72s;
 }
 
 .status-row:last-child {
@@ -475,10 +447,6 @@
     font-size: 13px;
 }
 
-.status-row.is-visible {
-    animation: statusPulse 4.8s ease-in-out infinite;
-}
-
 .scroll-indicator {
     position: absolute;
     left: 50%;
@@ -493,8 +461,6 @@
     letter-spacing: 0.3em;
     text-transform: uppercase;
     transform: translateX(-50%);
-    animation: riseIn 0.82s ease both;
-    animation-delay: 0.86s;
 }
 
 .scroll-line {
@@ -502,7 +468,6 @@
     height: 56px;
     background: var(--gold);
     transform-origin: top;
-    animation: scrollGlow 1.8s ease-in-out infinite;
 }
 
 /* GATEWAY */
@@ -1194,100 +1159,6 @@
     gap: 14px;
 }
 
-/* MOTION */
-@keyframes scrollGlow {
-
-    0%,
-    100% {
-        opacity: 0.55;
-        transform: scaleY(0.84);
-    }
-
-    50% {
-        opacity: 1;
-        transform: scaleY(1);
-    }
-}
-
-@keyframes heroVideoDrift {
-    0% {
-        transform: scale(1.02) translate3d(0, 0, 0);
-        filter: saturate(1.02) contrast(1.05) brightness(0.82);
-    }
-
-    50% {
-        transform: scale(1.05) translate3d(1.2%, -1.4%, 0);
-        filter: saturate(1.08) contrast(1.06) brightness(0.84);
-    }
-
-    100% {
-        transform: scale(1.08) translate3d(-1.1%, 1.4%, 0);
-        filter: saturate(1.05) contrast(1.05) brightness(0.8);
-    }
-}
-
-@keyframes heroOverlayPulse {
-
-    0%,
-    100% {
-        opacity: 0.94;
-    }
-
-    50% {
-        opacity: 1;
-    }
-}
-
-@keyframes artifactFloat {
-
-    0%,
-    100% {
-        transform: translate3d(0, 0, 0) rotate(-1.2deg);
-        filter: saturate(1.04) brightness(0.96);
-    }
-
-    50% {
-        transform: translate3d(0, -10px, 0) rotate(1.2deg);
-        filter: saturate(1.08) brightness(1);
-    }
-}
-
-@keyframes goldBreath {
-
-    0%,
-    100% {
-        text-shadow: 0 0 20px rgba(232, 184, 75, 0.22), 0 2px 6px rgba(0, 0, 0, 0.5);
-    }
-
-    50% {
-        text-shadow: 0 0 34px rgba(255, 217, 120, 0.46), 0 2px 10px rgba(0, 0, 0, 0.55);
-    }
-}
-
-@keyframes statusPulse {
-
-    0%,
-    100% {
-        background: rgba(255, 255, 255, 0);
-    }
-
-    50% {
-        background: rgba(255, 217, 120, 0.045);
-    }
-}
-
-@keyframes riseIn {
-    from {
-        opacity: 0;
-        transform: translateY(20px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
 /* RESPONSIVE */
 @media (max-width: 1180px) {
 
@@ -1386,6 +1257,11 @@
     .btn-secondary,
     .ghost-btn {
         width: 100%;
+    }
+
+    .hero-actions > .btn-secondary {
+        width: auto;
+        flex: 1;
     }
 
     .quickstart-card,
@@ -1496,19 +1372,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    html {
-        scroll-behavior: auto;
-    }
-
-    .hero-video,
-    .hero-overlay,
-    .drum-object img,
-    .hero-title span:last-child,
-    .scroll-line,
-    .status-row.is-visible {
-        animation: none !important;
-    }
-
     .hero-btn::after,
     .btn-secondary::after,
     .ghost-btn::after,

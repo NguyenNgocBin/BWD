@@ -42,7 +42,7 @@
 
             <div class="hero-content">
                 <p class="kicker">⊙ Bảo tàng nhỏ · Di sản Đông Sơn</p>
-                <h1>
+                <h1 data-motion-enter>
                     Học vui cùng <br>
                     Trống Đồng Đông Sơn
                 </h1>
@@ -64,11 +64,11 @@
         <!-- BLOCK 1 -->
         <section class="intro-section">
             <div class="intro-container">
-                <div class="intro-image scroll-reveal reveal-left" data-reveal>
-                    <img src="../assets/images/TrongDong.png" alt="Trống đồng Đông Sơn">
+                <div class="intro-image" data-motion="left">
+                    <img loading="lazy" decoding="async" width="562" height="454" src="../assets/images/TrongDong.png" alt="Trống đồng Đông Sơn">
                 </div>
 
-                <div class="intro-text scroll-reveal reveal-right" data-reveal>
+                <div class="intro-text" data-motion="right">
                     <h2>Trống đồng là gì?</h2>
                     <p>
                         Trống đồng Đông Sơn là một loại trống được làm bằng đồng từ rất lâu
@@ -82,7 +82,7 @@
 
         <!-- BLOCK 2 -->
         <section class="feature-section">
-            <div class="section-heading scroll-reveal" data-reveal>
+            <div class="section-heading" data-motion="rise">
                 <h2>Trên mặt trống có gì đặc biệt?</h2>
                 <p>
                     Từng chi tiết được chạm khắc tỉ mỉ kể về quan niệm của người xưa về vũ trụ
@@ -91,7 +91,7 @@
             </div>
 
             <div class="feature-grid">
-                <div class="feature-card scroll-reveal reveal-up" data-reveal>
+                <div class="feature-card" data-motion="rise">
                     <div class="feature-icon">☀</div>
                     <h3>Ngôi sao</h3>
                     <p>
@@ -99,7 +99,7 @@
                     </p>
                 </div>
 
-                <div class="feature-card scroll-reveal reveal-up" data-reveal>
+                <div class="feature-card" data-motion="rise" data-motion-delay="1">
                     <div class="feature-icon">✈</div>
                     <h3>Chim lạc</h3>
                     <p>
@@ -108,7 +108,7 @@
                     </p>
                 </div>
 
-                <div class="feature-card scroll-reveal reveal-up" data-reveal>
+                <div class="feature-card" data-motion="rise" data-motion-delay="2">
                     <div class="feature-icon">⛵</div>
                     <h3>Thuyền</h3>
                     <p>
@@ -117,7 +117,7 @@
                     </p>
                 </div>
 
-                <div class="feature-card scroll-reveal reveal-up" data-reveal>
+                <div class="feature-card" data-motion="rise" data-motion-delay="3">
                     <div class="feature-icon">👥</div>
                     <h3>Con người</h3>
                     <p>
@@ -130,7 +130,7 @@
         <!-- BLOCK 3 -->
         <section class="story-section">
             <div class="story-container">
-                <div class="section-heading story-heading scroll-reveal" data-reveal>
+                <div class="section-heading story-heading" data-motion="rise">
                     <h2>Câu chuyện từ hàng nghìn năm trước</h2>
                     <p>
                         Để tạo ra một chiếc trống đồng, các nghệ nhân xưa đã phải trải qua quy
@@ -142,13 +142,13 @@
                 </div>
 
                 <div class="story-gallery">
-                    <img class="scroll-reveal reveal-up" data-reveal src="../assets/images/dongsonz1.jpg"
+                    <img loading="lazy" decoding="async" width="1000" height="563" src="../assets/images/dongsonz1.jpg"
                         alt="Chi tiết hoa văn 1">
-                    <img class="scroll-reveal reveal-up" data-reveal src="../assets/images/dongsonz2.png"
+                    <img loading="lazy" decoding="async" width="1014" height="625" data-motion-delay="1" src="../assets/images/dongsonz2.png"
                         alt="Chi tiết hoa văn 2">
-                    <img class="scroll-reveal reveal-up" data-reveal src="../assets/images/dongsonz3.jpg"
+                    <img loading="lazy" decoding="async" width="724" height="543" data-motion-delay="2" src="../assets/images/dongsonz3.jpg"
                         alt="Chi tiết hoa văn 3">
-                    <img class="scroll-reveal reveal-up" data-reveal src="../assets/images/dongsonz4.png"
+                    <img loading="lazy" decoding="async" width="806" height="408" data-motion-delay="3" src="../assets/images/dongsonz4.png"
                         alt="Chi tiết hoa văn 4">
                 </div>
             </div>
@@ -157,15 +157,15 @@
         <!-- CTA -->
         <section class="cta-section">
             <div class="cta-overlay"></div>
-            <div class="cta-container scroll-reveal" data-reveal>
+            <div class="cta-container" data-motion="rise">
                 <h2>Bạn đã hiểu chưa? Thử sức với trò chơi nhé!</h2>
                 <p>
                     Hãy kiểm tra kiến thức của bạn bằng các trò chơi thú vị và nhận điểm thưởng.
                 </p>
 
                 <div class="cta-buttons">
-                    <a href="../pages/trochoi.html" class="btn-primary">CHƠI NGAY</a>
-                    <a href="./tailieu.html" class="btn-secondary">TÌM HIỂU THÊM</a>
+                    <a href="../pages/trochoi.html" class="btn-primary" data-motion-press>CHƠI NGAY</a>
+                    <a href="./tailieu.html" class="btn-secondary" data-motion-press>TÌM HIỂU THÊM</a>
                 </div>
             </div>
         </section>
@@ -193,7 +193,7 @@
         </div>
     </footer>
     <script src="../scripts/shared/auth-ui.js"></script>
-    <script src="../scripts/features/learn.js?v=20260515-scroll"></script>
+    <script src="../scripts/shared/scroll-reveal.js" defer></script>
     <script src="../scripts/shared/chatbox-ui.js"></script>
 </body>
 
