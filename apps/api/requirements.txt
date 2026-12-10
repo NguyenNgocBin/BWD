@@ -1,0 +1,13 @@
+python-dotenv
+bcrypt
+PyJWT
+psycopg2-binary
+chromadb
+PyYAML
+fastapi>=0.165,<1
+uvicorn>=0.32,<1
+Authlib>=1.9.10,<2
+joserfc>=1.6.8,<2
+httpx2>=2.17,<3
+email-validator>=2.2,<3
+argon2-cffi>=23.1,<26

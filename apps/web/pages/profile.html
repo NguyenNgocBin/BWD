@@ -1,0 +1,245 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cá nhân - Đông Sơn</title>
+    <link rel="stylesheet" href="../styles/base/base.css">
+    <link rel="stylesheet" href="../styles/base/layout.css">
+    <link rel="stylesheet" href="../styles/pages/profile.css">
+    <link rel="stylesheet" href="../styles/components/chatbox.css">
+</head>
+
+<body>
+    <header class="header">
+        <div class="nav container">
+            <div class="logo">
+                <span class="logo-text">Đông Sơn</span>
+            </div>
+
+            <nav class="menu" id="menu" aria-label="Menu chính">
+                <a href="../index.html" class="menu-link">Trang chủ</a>
+                <a href="./hocvui.html" class="menu-link">Học vui</a>
+                <a href="./trienlam.html" class="menu-link">Triển lãm</a>
+                <a href="./trochoi.html" class="menu-link">Trò chơi</a>
+                <a href="./bxh.html" class="menu-link">Xếp hạng</a>
+                <a href="./profile.html" class="menu-link active">Cá nhân</a>
+                <a href="./tailieu.html" class="menu-link">Tài liệu</a>
+                <a href="./Map.html" class="menu-link">Bản đồ</a>
+            </nav>
+
+            <div class="nav-action">
+                <a class="btn-login" href="./login.html">Đăng nhập</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="profile-main">
+        <section class="profile-hero container">
+            <div class="identity-block">
+                <div class="avatar-box">
+                    <img id="profileAvatar" src="../assets/images/toi.jpg" alt="Ảnh đại diện">
+                    <span id="profileLevel" class="level-chip">THÀNH VIÊN</span>
+                </div>
+
+                <div class="identity-copy">
+                    <p class="profile-kicker">⊙ Hồ sơ khám phá · Di sản Đông Sơn</p>
+                    <h1 id="profileName">Đang tải...</h1>
+                    <p id="profileSubtitle">Người khám phá Đông Sơn</p>
+                </div>
+            </div>
+
+            <div class="hero-stats">
+                <div>
+                    <span>Tổng điểm</span>
+                    <strong id="heroTotalScore">0</strong>
+                </div>
+                <div>
+                    <span>Xếp hạng</span>
+                    <strong id="heroRank">Chưa có</strong>
+                </div>
+                <div>
+                    <span>Mạnh nhất</span>
+                    <strong id="heroBestGame">Chưa có</strong>
+                </div>
+            </div>
+        </section>
+
+        <section class="overview container">
+            <div class="overview-left">
+                <div class="kpi-grid">
+                    <article class="kpi-card">
+                        <span class="kpi-icon">🏆</span>
+                        <p>Tổng điểm</p>
+                        <strong id="kpiTotalScore">0</strong>
+                    </article>
+                    <article class="kpi-card">
+                        <span class="kpi-icon">🎮</span>
+                        <p>Số lượt chơi</p>
+                        <strong id="kpiPlayCount">0</strong>
+                    </article>
+                    <article class="kpi-card">
+                        <span class="kpi-icon">◎</span>
+                        <p>Độ chính xác</p>
+                        <strong id="kpiAccuracy">0%</strong>
+                    </article>
+                    <article class="kpi-card">
+                        <span class="kpi-icon">⚡</span>
+                        <p>Chuỗi tốt nhất</p>
+                        <strong id="kpiStreak">0</strong>
+                    </article>
+                </div>
+
+                <section class="panel">
+                    <h2>Điểm theo từng game</h2>
+                    <div class="achievement-cards" id="achievementCards">
+                        <p>Đang tải điểm từng game...</p>
+                    </div>
+                </section>
+
+                <section class="panel progress-panel" aria-labelledby="progressChartTitle">
+                    <div class="panel-heading">
+                        <div>
+                            <h2 id="progressChartTitle">Tiến bộ 7 ngày gần nhất</h2>
+                            <p>Tổng điểm từ các lượt chơi đã đồng bộ theo ngày.</p>
+                        </div>
+                        <strong id="progressChartSummary">0 điểm</strong>
+                    </div>
+                    <div id="progressChart" class="progress-chart" role="img" aria-label="Biểu đồ điểm theo ngày">
+                        <p>Đang tải dữ liệu tiến bộ...</p>
+                    </div>
+                    <div class="chart-legend" aria-hidden="true">
+                        <span><i></i> Điểm đạt được</span>
+                    </div>
+                </section>
+
+                <section class="panel">
+                    <h2>Bộ sưu tập Huy hiệu</h2>
+                    <div class="badge-grid" id="badgeGrid">
+                        <p>Đang tải huy hiệu...</p>
+                    </div>
+                </section>
+            </div>
+
+            <aside class="overview-right">
+                <section class="side-card challenge-card" id="dailyMissionCard">
+                    <h2>Thử thách hằng ngày</h2>
+                    <div id="dailyMissionList"><p>Đang tải nhiệm vụ...</p></div>
+                    <p class="daily-reward-note" id="dailyRewardNote"></p>
+                </section>
+
+                <section class="side-card history-card" id="historyCard">
+                    <h2>Lịch sử hoạt động</h2>
+                    <div id="historyList">
+                        <p>Đang tải lịch sử chơi...</p>
+                    </div>
+                </section>
+
+                <div class="side-actions">
+                    <button type="button" id="changeAvatarBtn" class="btn-ghost">Đổi ảnh đại diện</button>
+                    <button type="button" id="renameBtn" class="btn-ghost">Đổi tên</button>
+                    <button type="button" id="classGroupBtn" class="btn-ghost">Lớp / nhóm</button>
+                    <button type="button" id="changePasswordBtn" class="btn-ghost">Đổi mật khẩu</button>
+                    <button type="button" id="logoutBtn" class="btn-danger">Đăng xuất</button>
+                    <button type="button" id="logoutAllBtn" class="btn-ghost">Đăng xuất mọi thiết bị</button>
+                </div>
+                <p id="googleLinkedStatus" hidden>Đã liên kết tài khoản Google</p>
+                <details id="googleLinkSettings" class="account-disclosure" hidden>
+                    <summary>Liên kết Google</summary>
+                    <form id="googleLinkForm" class="password-form">
+                        <label>
+                            <span>Mật khẩu hiện tại</span>
+                            <input type="password" name="password" autocomplete="current-password" required>
+                        </label>
+                        <button type="submit" class="btn-primary">Tiếp tục với Google</button>
+                    </form>
+                </details>
+                <p id="accountAuthStatus" role="status"></p>
+            </aside>
+        </section>
+    </main>
+
+    <div id="avatarPickerPanel" class="avatar-picker-overlay" hidden>
+        <div class="avatar-picker-backdrop"></div>
+        <div class="avatar-picker-dialog" role="dialog" aria-modal="true" aria-labelledby="avatarPickerTitle">
+            <div class="avatar-picker">
+                <div class="avatar-picker-head">
+                    <div>
+                        <p class="avatar-picker-kicker">Tùy chọn hồ sơ</p>
+                        <h3 id="avatarPickerTitle">Chọn ảnh đại diện</h3>
+                    </div>
+                </div>
+
+                <div id="avatarOptionGrid" class="avatar-option-grid"></div>
+                <p id="avatarPickerStatus" class="avatar-picker-status" aria-live="polite"></p>
+                <div class="avatar-picker-actions">
+                    <button type="button" id="cancelAvatarBtn" class="btn-ghost">Hủy</button>
+                    <button type="button" id="saveAvatarBtn" class="btn-primary">Lưu</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="passwordPanel" class="avatar-picker-overlay" hidden>
+        <div class="avatar-picker-backdrop"></div>
+        <div class="avatar-picker-dialog" role="dialog" aria-modal="true" aria-labelledby="passwordPanelTitle">
+            <form id="changePasswordForm" class="avatar-picker password-form">
+                <div class="avatar-picker-head">
+                    <div>
+                        <p class="avatar-picker-kicker">Bảo mật tài khoản</p>
+                        <h3 id="passwordPanelTitle">Đổi mật khẩu</h3>
+                    </div>
+                </div>
+                <label>
+                    <span>Mật khẩu hiện tại</span>
+                    <input type="password" id="currentPassword" autocomplete="current-password" required>
+                </label>
+                <label>
+                    <span>Mật khẩu mới</span>
+                    <input type="password" id="newPassword" autocomplete="new-password" minlength="15" maxlength="128" required>
+                </label>
+                <label>
+                    <span>Nhập lại mật khẩu mới</span>
+                    <input type="password" id="confirmPassword" autocomplete="new-password" minlength="15" maxlength="128" required>
+                </label>
+                <p id="passwordStatus" class="avatar-picker-status" aria-live="polite"></p>
+                <div class="avatar-picker-actions">
+                    <button type="button" id="cancelPasswordBtn" class="btn-ghost">Hủy</button>
+                    <button type="submit" id="savePasswordBtn" class="btn-primary">Đổi mật khẩu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <footer class="footer" id="footer">
+        <div class="container footer-wrap">
+            <div class="footer-left">
+                <h3>Đông Sơn</h3>
+                <p>Khám phá di sản trống đồng &amp; văn hoá Việt cổ.</p>
+                <p>© 2026 CỔ VẬT SỐ. All rights reserved.</p>
+            </div>
+
+            <div class="footer-contact">
+                <h4>Liên hệ</h4>
+                <p>&#128222; 037 435 2966</p>
+                <p>&#128231; dongson@gmail.com</p>
+            </div>
+
+            <div class="footer-right">
+                <h4>Kết nối</h4>
+                <a href="https://www.facebook.com/nguyen.ngoc.bin.908961" target="_blank"
+                    rel="noopener noreferrer"><span class="footer-icon footer-icon-facebook"
+                        aria-hidden="true">F</span>Facebook</a>
+                <a href="#"><span class="footer-icon footer-icon-tiktok" aria-hidden="true">&#9834;</span>TikTok</a>
+                <a href="#"><span class="footer-icon footer-icon-youtube" aria-hidden="true">&#9654;</span>YouTube</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../scripts/shared/auth-ui.js"></script>
+    <script src="../scripts/features/profile.js"></script>
+    <script src="../scripts/shared/chatbox-ui.js"></script>
+</body>
+
+</html>
