@@ -2,14 +2,12 @@ from datetime import datetime, timezone
 from typing import Annotated
 
 import jwt
-from fastapi import BackgroundTasks, Depends, Request, Response
+from fastapi import Depends, Request, Response
 from pydantic import BaseModel, StringConstraints
 from starlette.concurrency import run_in_threadpool
 from starlette.responses import RedirectResponse
 
 from . import audit, google, google_repository, password_hash, session_repository
-from .account_token_repository import VERIFY_EMAIL
-from .account_tokens import deliver_code
 from .config import ACCESS_SECONDS, AUTH_PATH, GOOGLE_FLOW_SECONDS
 from .identity import Identity, access_from_request, resolve_identity, verify_origin
 from .rate_limit import consume_attempt
@@ -18,7 +16,6 @@ from .service import (
     build_user_response,
     change_user_password,
     login_user,
-    normalize_email,
     register_user,
     update_current_user_profile,
 )
@@ -128,21 +125,10 @@ def session_payload(user, session):
     }
 
 
-def require_mailer(request):
-    mailer = request.app.state.auth_mailer
-    if mailer is None:
-        raise AuthError("Gửi email xác thực chưa được cấu hình.", 503, "EMAIL_UNAVAILABLE")
-    return mailer
-
-
-def register(request: Request, payload: RegisterInput, background: BackgroundTasks):
+def register(request: Request, payload: RegisterInput):
     rate_limit(request, "register", 10, 3600)
-    mailer = require_mailer(request)
     user = register_user(payload.username, payload.email, payload.password)
-    background.add_task(
-        deliver_code, mailer, request.app.state.auth_settings.web_origin, VERIFY_EMAIL, user.email, user_id=user.id,
-    )
-    return {"message": "Hãy kiểm tra email để xác minh tài khoản.", "user": build_user_response(user)}
+    return {"message": "Đăng ký thành công.", "user": build_user_response(user)}
 
 
 def login(request: Request, response: Response, payload: LoginInput):
@@ -206,15 +192,8 @@ def logout_all(request: Request, response: Response, identity: CurrentIdentity):
     return {"message": "Đã đăng xuất khỏi tất cả thiết bị."}
 
 
-def update_profile(request: Request, payload: ProfileInput, identity: CurrentIdentity, background: BackgroundTasks):
-    previous_email = identity.user.email
-    requested_email = normalize_email(payload.email) if payload.email is not None else previous_email
-    mailer = require_mailer(request) if requested_email != previous_email else None
+def update_profile(payload: ProfileInput, identity: CurrentIdentity):
     user = update_current_user_profile(identity.user, **payload.model_dump(exclude_unset=True))
-    if mailer and user.email == requested_email:
-        background.add_task(
-            deliver_code, mailer, request.app.state.auth_settings.web_origin, VERIFY_EMAIL, user.email, user_id=user.id,
-        )
     return {"message": "Cập nhật thông tin thành công.", "user": build_user_response(user)}
 
 

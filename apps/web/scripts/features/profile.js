@@ -426,10 +426,6 @@
     const googleLink = document.getElementById("googleLinkSettings");
     const googleLinkForm = document.getElementById("googleLinkForm");
     const googleLinked = document.getElementById("googleLinkedStatus");
-    const passwordSetup = document.getElementById("passwordSetup");
-    const passwordSetupForm = document.getElementById("passwordSetupForm");
-    const passwordSetupStatus = document.getElementById("passwordSetupStatus");
-    const sendSetupCode = document.getElementById("sendPasswordSetupCode");
 
     async function hydrateProfile() {
         let user;
@@ -448,8 +444,6 @@
         const notice = auth.googleNotice();
         if (notice.message) accountStatus.textContent = notice.message;
         googleLinked.hidden = !user.google_linked;
-        document.getElementById("verifyProfileEmail").hidden = user.email_verified;
-        passwordSetup.hidden = !user.email_verified || user.has_password || !user.google_linked;
         els.changePasswordBtn.hidden = !user.has_password;
         if (user.has_password && user.google_linked) {
             googleLink.querySelector("summary").textContent = "Gỡ liên kết Google";
@@ -499,38 +493,6 @@
         } catch (error) {
             accountStatus.textContent = error.message;
             button.disabled = false;
-        }
-    });
-
-    sendSetupCode?.addEventListener("click", async () => {
-        sendSetupCode.disabled = true;
-        try {
-            const data = await auth.postAccount("/password/setup/start", {}, true);
-            passwordSetupStatus.textContent = data.message;
-            passwordSetupForm.hidden = false;
-            passwordSetupForm.elements.code.focus();
-        } catch (error) {
-            passwordSetupStatus.textContent = error.message;
-        } finally {
-            sendSetupCode.disabled = false;
-        }
-    });
-
-    passwordSetupForm?.addEventListener("submit", async (event) => {
-        event.preventDefault();
-        const fields = new FormData(passwordSetupForm);
-        const submit = passwordSetupForm.querySelector("button");
-        submit.disabled = true;
-        try {
-            await auth.postAccount("/password/setup", {
-                code: fields.get("code").trim(),
-                new_password: fields.get("password"),
-            }, true);
-            auth.invalidateSession(true);
-            window.location.href = "./login.html";
-        } catch (error) {
-            passwordSetupStatus.textContent = error.message;
-            submit.disabled = false;
         }
     });
 

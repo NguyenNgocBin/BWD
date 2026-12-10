@@ -27,25 +27,19 @@ Các URL trong bảng có prefix `/api/v1/auth`. `POST` và `PUT` yêu cầu `Or
 | Method và URL | Đầu vào | Xác thực | Status và dữ liệu caller dùng |
 |---|---|---|---|
 | `GET /options` | Không có body | Công khai | `200`, `google_enabled` |
-| `POST /register` | `username`, `email`, `password` | Công khai | `201`, `user`, `message`; lỗi `400/409/503` |
-| `POST /login` | `email`, `password`, `remember` | Công khai | `200`, `user`, `access_token`, `token_type`, `expires_in`, cookie refresh; lỗi `401/403` |
+| `POST /register` | `username`, `email`, `password` | Công khai | `201`, `user`, `message`; tài khoản có thể đăng nhập ngay; lỗi `400/409` |
+| `POST /login` | `email`, `password`, `remember` | Công khai | `200`, `user`, `access_token`, `token_type`, `expires_in`, cookie refresh. Lỗi `401` |
 | `POST /refresh` | Cookie refresh | Phiên | `200`, payload phiên và cookie mới; lỗi `401/409` |
 | `GET /me` | Không có body | Bearer | `200`, `user`; lỗi `401` |
 | `POST /logout` | Cookie refresh hoặc Bearer | Tùy chọn | `200`, `message`, xóa cookie |
 | `POST /logout-all` | Không có body | Bearer | `200`, `message`, xóa cookie; lỗi `401` |
-| `PUT /profile` | `username`, `email`, `avatar`, `class_group`, `current_password` | Bearer | `200`, `user`, `message`; lỗi `400/401/403/409/503` |
+| `PUT /profile` | `username`, `email`, `avatar`, `class_group`, `current_password` | Bearer | `200`, `user`, `message`. Đổi email cần mật khẩu hiện tại. Lỗi `400/401/403/409` |
 | `PUT /change-password` | `current_password`, `new_password` | Bearer | `200`, `message`, xóa cookie; lỗi `400/401/409` |
-| `POST /email/resend` | `email` | Công khai | `200`, `message` |
-| `POST /email/verify` | `code` | Mã một lần | `200`, `message`; lỗi `400` |
-| `POST /password/forgot` | `email` | Công khai | `200`, `message` |
-| `POST /password/reset` | `code`, `new_password` | Mã một lần | `200`, `message`; lỗi `400` |
-| `POST /password/setup/start` | Không có body | Bearer | `200`, `message`; lỗi `401/403/503` |
-| `POST /password/setup` | `code`, `new_password` | Bearer và mã một lần | `200`, `message`, xóa cookie; lỗi `400/401` |
 | `POST /google/start` | `remember` | Công khai | `200`, `authorization_url`, cookie OAuth; lỗi `502/503` |
 | `POST /google/link` | `password` | Bearer | `200`, `authorization_url`, cookie OAuth; lỗi `401/403/502/503` |
 | `POST /google/unlink` | `password` | Bearer | `200`, `message`, xóa cookie; lỗi `401/403/409` |
 | `GET /google/callback` | Query `code`, `state` hoặc lỗi Google, cookie OAuth | Giao dịch OAuth | `303` về frontend và cập nhật cookie tùy kết quả |
 
-Kiểm thử auth dùng PostgreSQL thử nghiệm và nhà cung cấp Google/email giả lập. JWT có phiên do bản ASGI hỗn hợp phát hành dùng lại được với cùng khóa, issuer, audience và bản ghi phiên còn hiệu lực. JWT Flask stateless chỉ có `user_id` và `exp` đã bị bản hỗn hợp từ chối, nên người dùng còn token loại đó đăng nhập lại bằng tài khoản hiện có.
+Kiểm thử auth dùng PostgreSQL thử nghiệm và nhà cung cấp Google giả lập. JWT có phiên do bản ASGI hỗn hợp phát hành dùng lại được với cùng khóa, issuer, audience và bản ghi phiên còn hiệu lực. JWT Flask stateless chỉ có `user_id` và `exp` đã bị bản hỗn hợp từ chối, nên người dùng còn token loại đó đăng nhập lại bằng tài khoản hiện có.
 
 `/docs`, `/docs/oauth2-redirect`, `/redoc` và `/openapi.json` là endpoint tài liệu của FastAPI.

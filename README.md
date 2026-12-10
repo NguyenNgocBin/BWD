@@ -7,7 +7,7 @@ Dự án gồm frontend tĩnh viết bằng HTML/CSS/JavaScript và backend Fast
 ## Dự án có gì?
 
 - Trang giới thiệu văn hóa Đông Sơn với hình ảnh, video và nội dung trực quan.
-- Đăng ký, xác minh email, đăng nhập mật khẩu hoặc Google, quản lý phiên JWT và khôi phục mật khẩu.
+- Đăng ký, đăng nhập bằng mật khẩu hoặc Google, quản lý phiên JWT và đổi mật khẩu.
 - Trang hồ sơ người dùng, hỗ trợ đồng bộ thông tin từ backend.
 - Bảng xếp hạng và thống kê điểm người chơi.
 - Chatbox RAG có hội thoại ngắn, trích dẫn nguồn mở được, câu hỏi gợi ý và phản hồi hữu ích/chưa đúng.
@@ -97,11 +97,6 @@ WEB_ORIGIN=http://localhost:5500
 API_PUBLIC_ORIGIN=http://localhost:5000
 GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
-AUTH_EMAIL_PROVIDER=smtp
-AUTH_EMAIL_FROM=auth@example.org
-AUTH_SMTP_HOST=127.0.0.1
-AUTH_SMTP_PORT=1025
-AUTH_SMTP_SECURITY=none
 PORT=5000
 APP_ENV=development
 APP_DEBUG=false
@@ -274,12 +269,6 @@ POST /auth/google/start
 POST /auth/google/link
 POST /auth/google/unlink
 GET  /auth/google/callback
-POST /auth/email/resend
-POST /auth/email/verify
-POST /auth/password/forgot
-POST /auth/password/reset
-POST /auth/password/setup/start
-POST /auth/password/setup
 ```
 
 Frontend giữ access JWT trong bộ nhớ và gửi `Authorization: Bearer <access_token>` khi gọi API được bảo vệ. Cookie refresh được gửi với `credentials: "include"`. Auth kiểm tra origin khi ghi dữ liệu. [Thiết lập và kiểm thử xác thực](docs/operations/deployment.md).

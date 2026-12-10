@@ -403,11 +403,6 @@
     padding: 12px 0;
 }
 
-.account-disclosure form[hidden],
-#verifyProfileEmail[hidden] {
-    display: none;
-}
-
 .password-form label {
     display: grid;
     gap: 8px;

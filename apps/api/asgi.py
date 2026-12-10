@@ -12,7 +12,6 @@ from museum_api.core.settings import load_settings
 from museum_api.modules.auth.config import AUTH_PATH, load_auth_settings
 from museum_api.modules.auth.controller import clear_session_cookies
 from museum_api.modules.auth.google import create_client
-from museum_api.modules.auth.mail import load_mailer
 from museum_api.modules.auth.routes import auth_router
 from museum_api.modules.auth.service import AuthError
 from museum_api.modules.auth.tokens import signing_key
@@ -39,7 +38,7 @@ add_http_route(system_router, "/", home, response_class=HTMLResponse)
 add_http_route(system_router, "/health", health)
 
 
-def create_asgi_app(auth_settings=None, *, mailer=None, runtime_settings=None):
+def create_asgi_app(auth_settings=None, *, runtime_settings=None):
     """Register routes and dependencies without opening or modifying the database."""
     runtime_settings = runtime_settings or load_settings()
     settings = auth_settings or load_auth_settings()
@@ -48,7 +47,6 @@ def create_asgi_app(auth_settings=None, *, mailer=None, runtime_settings=None):
     application = FastAPI(title="Đông Sơn API", debug=runtime_settings.debug, redirect_slashes=False)
     application.state.auth_settings = settings
     application.state.google_client = create_client(settings)
-    application.state.auth_mailer = mailer if mailer is not None else load_mailer()
 
     @application.exception_handler(AuthError)
     async def auth_error(request: Request, error: AuthError):

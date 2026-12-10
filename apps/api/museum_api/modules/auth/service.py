@@ -23,7 +23,6 @@ def build_user_response(user):
         "total_score": user.total_score,
         "class_group": user.class_group,
         "has_password": user.password_hash is not None,
-        "email_verified": user.email_verified_at is not None,
         "google_linked": google_repository.user_has_google(user.id),
     }
 
@@ -55,7 +54,7 @@ def register_user(username, email, password):
     email = normalize_email(email)
     validate_new_password(password)
     try:
-        user = repository.create_user(username, email, password_hash.hash_password(password), verify_email=True)
+        user = repository.create_user(username, email, password_hash.hash_password(password))
     except psycopg2.errors.UniqueViolation as error:
         raise AuthError("Email hoặc tên người dùng đã tồn tại.", 409) from error
     return user
@@ -72,9 +71,6 @@ def login_user(email, password, remember):
         user = repository.find_user_by_email(legacy_email)
     if not password_hash.check_password(password, user.password_hash if user else None):
         raise AuthError("Email hoặc mật khẩu không chính xác.", 401, "INVALID_CREDENTIALS")
-    if user.email_verification_required and not user.email_verified_at:
-        raise AuthError("Hãy xác minh email trước khi đăng nhập.", 403, "EMAIL_VERIFICATION_REQUIRED")
-
     signing_key()
     upgrade = password_hash.needs_upgrade(user.password_hash, password)
     replacement = password_hash.hash_password(password) if upgrade else None

@@ -32,7 +32,7 @@ python scripts/init_database.py
 python -m uvicorn asgi:app --host 127.0.0.1 --port 5000 --no-access-log
 ```
 
-`infrastructure/database/schema.sql` là schema cơ sở kèm seed. `auth_schema.sql` bổ sung bảng phiên, định danh Google, giao dịch OAuth, mã một lần và giới hạn đăng nhập. Chạy `python scripts/init_database.py --auth-only` để cập nhật riêng phần auth trên database hiện có. [Vận hành JWT và Google](../operations/deployment.md).
+`infrastructure/database/schema.sql` là schema cơ sở kèm seed. `auth_schema.sql` bổ sung bảng phiên, định danh Google, giao dịch OAuth và giới hạn đăng nhập. Chạy `python scripts/init_database.py --auth-only` để cập nhật riêng phần auth trên database hiện có. [Vận hành JWT và Google](../operations/deployment.md).
 
 ## Ranh giới RAG
 
