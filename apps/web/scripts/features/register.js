@@ -193,13 +193,12 @@
 
             try {
                 await register({ username, email, password });
-                setMessage("Đăng ký thành công. Hãy kiểm tra email để lấy mã xác minh.", true);
+                setMessage("Đăng ký thành công. Bạn có thể đăng nhập ngay.", true);
                 window.setTimeout(() => {
-                    window.location.href = "./login.html?auth=verify";
+                    window.location.href = "./login.html";
                 }, 900);
             } catch (error) {
                 setMessage(error.message || "Không đăng ký được, vui lòng thử lại", false);
-            } finally {
                 submitButton.disabled = false;
             }
         });

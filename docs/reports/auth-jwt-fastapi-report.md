@@ -4,6 +4,8 @@
 
 **Ngày đối chiếu** 03/12/2026
 
+Báo cáo ghi lại phiên bản tại ngày đối chiếu. Các luồng dùng mã gửi qua email đã được gỡ khỏi phiên bản hiện tại.
+
 **Phạm vi** Đăng ký, đăng nhập, vòng đời phiên, Google, xác minh email và khôi phục mật khẩu.
 
 ## 1. Kiến trúc và dữ liệu
@@ -64,7 +66,7 @@ sequenceDiagram
 | Quên mật khẩu | Câu trả lời giống nhau cho tài khoản đủ điều kiện và địa chỉ không tồn tại. Tài khoản có mật khẩu và email đã xác minh nhận mã **30 phút**. Reset thành công thu hồi mọi phiên của tài khoản. |
 | Thêm mật khẩu cho tài khoản Google | Mã có hạn **15 phút**, gửi tới email đã xác minh và chỉ dùng được trong phiên đã yêu cầu mã. |
 
-Mã email được nhập vào biểu mẫu. URL chỉ xác định màn hình cần mở. PostgreSQL giữ bản băm của mã. Bộ đếm trong PostgreSQL dùng chung giữa các worker, và log auth ghi loại sự kiện, kết quả và ID nội bộ khi có. [Luồng Google](../../apps/api/museum_api/modules/auth/google.py) · [Xử lý mã email](../../apps/api/museum_api/modules/auth/account_tokens.py) · [Cấu hình SMTP](../../apps/api/museum_api/modules/auth/mail.py)
+Mã email được nhập vào biểu mẫu. URL chỉ xác định màn hình cần mở. PostgreSQL giữ bản băm của mã. Bộ đếm trong PostgreSQL dùng chung giữa các worker, và log auth ghi loại sự kiện, kết quả và ID nội bộ khi có. [Luồng Google](../../apps/api/museum_api/modules/auth/google.py)
 
 ## 4. Bằng chứng kiểm thử
 
@@ -89,6 +91,5 @@ python -m unittest discover -s tests -p test_http_contract.py -v
 - [ ] **Migration và quay lui.** Dùng `python scripts/init_database.py --auth-only` cho database hiện có. Với database trống, chạy lệnh không có cờ. Phương án quay lui cần đọc được cả bcrypt và Argon2id, đồng thời xử lý tài khoản chỉ có Google. Người dùng còn JWT stateless từ bản Flask cũ cần đăng nhập lại.
 - [ ] **Origin và cookie.** Production phục vụ web và `/api/*` trên cùng origin HTTPS. Kiểm tra URL public, `CORS_ORIGINS`, cookie, chính sách proxy và log callback. Dev dùng web cổng 5500 và API cổng 5000.
 - [ ] **Google thật.** Cấu hình `GOOGLE_CLIENT_ID` và `GOOGLE_CLIENT_SECRET` ở backend. Redirect URI local là `http://localhost:5000/api/v1/auth/google/callback`. Smoke test trên domain triển khai với tài khoản Google dùng thử.
-- [ ] **Email thật.** Cấu hình `AUTH_EMAIL_PROVIDER` và `AUTH_SMTP_*`. Thử giao thư, gửi lại mã và reset trên môi trường đích. Kết quả trong báo cáo dùng SMTP catcher local.
 
 [Biến môi trường mẫu](../../apps/api/.env.example) · [Cách chạy local, triển khai và quay lui](../operations/deployment.md)

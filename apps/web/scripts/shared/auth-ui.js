@@ -136,11 +136,6 @@
         });
     }
 
-    async function postAccount(endpoint, payload = {}, signedIn = false) {
-        const send = signedIn ? authenticatedFetch : request;
-        return readJson(await send(authPath + endpoint, jsonOptions("POST", payload)));
-    }
-
     async function logout(allSessions = false) {
         if (allSessions && !await loadSession()) throw new Error("Phiên đăng nhập đã kết thúc.");
         await withSessionLock(async () => {
@@ -191,7 +186,7 @@
 
     window.DongSonAuth = {
         apiOrigin, authPath, authenticatedFetch, getUser: () => currentUser, googleEnabled, googleNotice,
-        invalidateSession, loadSession, login, logout, postAccount, request, resolveAvatarAsset, setUser, startGoogle,
+        invalidateSession, loadSession, login, logout, request, resolveAvatarAsset, setUser, startGoogle,
     };
     document.addEventListener("DOMContentLoaded", () => loadSession().catch(() => {}));
     channel?.addEventListener("message", (event) => {

@@ -33,13 +33,13 @@ def create_session(user, remember, *, password_login=False, upgraded_hash=None, 
     expires_at = datetime.now(timezone.utc) + (REMEMBERED_LIFETIME if remember else BROWSER_LIFETIME)
     with db.get_connection() as connection, connection.cursor() as cursor:
         cursor.execute(
-            "select password_hash, email_verified_at, email_verification_required from users where id = %s for update",
+            "select email, password_hash from users where id = %s for update",
             (user.id,),
         )
         row = cursor.fetchone()
-        if not row or (password_login and row["password_hash"] != user.password_hash):
+        if not row:
             return None
-        if password_login and row["email_verification_required"] and not row["email_verified_at"]:
+        if password_login and (row["password_hash"] != user.password_hash or row["email"] != user.email):
             return None
         if google_subject is not None:
             cursor.execute(

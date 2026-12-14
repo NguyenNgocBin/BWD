@@ -2,7 +2,6 @@ import base64
 import hashlib
 import json
 import os
-import re
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
@@ -33,17 +32,6 @@ SETTINGS = AuthSettings(WEB, WEB, (WEB,), True, "client-test", "secret-test")
 SIGNING_KEY = "test-only-signing-key-32-bytes-or-more"
 PASSWORD = "A long synthetic password"
 TEST_DATABASE = os.getenv("AUTH_TEST_DATABASE_URL")
-
-
-class MailFixture:
-    def __init__(self):
-        self.messages = []
-
-    def send(self, recipient, subject, body):
-        self.messages.append((recipient, subject, body))
-
-    def latest_code(self):
-        return re.search(r"\n\n([A-Za-z0-9_-]{32})\n\n", self.messages[-1][2]).group(1)
 
 
 class AuthBoundaryTests(unittest.TestCase):
@@ -143,22 +131,17 @@ class AuthPostgresTests(unittest.TestCase):
 
     def setUp(self):
         db.execute("truncate auth_rate_windows")
-        self.mailer = MailFixture()
-        self.app = create_asgi_app(SETTINGS, mailer=self.mailer)
+        self.app = create_asgi_app(SETTINGS)
         self.client = self.enterContext(TestClient(self.app, base_url=WEB))
         # Prefix a generated username so repeated runs never share test accounts.
         self.name = uuid4().hex[:12]
         self.email = self.name + "@example.org"
 
-    def register(self, verify=True):
+    def register(self):
         response = self.client.post(AUTH + "/register", headers=ORIGIN, json={
             "username": self.name, "email": self.email, "password": PASSWORD,
         })
         self.assertEqual(response.status_code, 201, response.text)
-        if verify:
-            self.assertEqual(self.client.post(AUTH + "/email/verify", headers=ORIGIN, json={
-                "code": self.mailer.latest_code(),
-            }).status_code, 200)
         return response.json()["user"]
 
     def login(self, client=None, password=PASSWORD, remember=True):
@@ -185,13 +168,17 @@ class AuthPostgresTests(unittest.TestCase):
         return response
 
     def test_legacy_api_and_session_revocation(self):
+        db.execute("alter table users add column email_verification_required boolean not null default false")
+        db.execute(
+            "update users set email_verification_required = true where id = %s",
+            (self.legacy_user,),
+        )
         self.email = self.legacy_email
         self.login(password="old-pass")
         self.assertTrue(db.fetch_one("select password_hash from users where id = %s", (self.legacy_user,))["password_hash"].startswith("$argon2id$"))
         profile = self.client.get(AUTH + "/me").json()["user"]
         self.assertEqual(profile["id"], self.legacy_user)
         self.assertEqual(profile["total_score"], 55)
-        self.assertFalse(profile["email_verified"])
         self.assertEqual(db.fetch_one("select user_id from auth_identities where provider = 'google' and subject = 'legacy-google-identity'")["user_id"], self.legacy_user)
         previous = self.client.get("/api/v1/game-sessions/me").json()["sessions"]
         self.assertEqual([session["score"] for session in previous], [55])
@@ -402,83 +389,34 @@ class AuthPostgresTests(unittest.TestCase):
         self.assertCountEqual([parse_qs(urlsplit(url).query)["google"][0] for url in response_urls], ["google_linked", "google_already_linked"])
         self.assertEqual(db.fetch_one("select count(*) from auth_identities where provider = 'google' and subject = %s", ("shared-google-sub",))["count"], 1)
 
-    def test_signup_verification_and_reset_tokens_are_single_use_and_expire(self):
-        user = self.register(verify=False)
-        verification = self.mailer.latest_code()
-        self.assertFalse(user["email_verified"])
-        self.assertNotIn(verification, self.mailer.messages[-1][2].split("Mở ")[1])
+    def test_register_allows_immediate_login(self):
+        payload = {"username": self.name, "email": self.email, "password": PASSWORD}
+        invalid = self.client.post(AUTH + "/register", headers=ORIGIN, json={**payload, "email": "bad"})
+        self.assertEqual(invalid.status_code, 400)
+        user = self.register()
+        self.assertEqual(self.client.post(AUTH + "/register", headers=ORIGIN, json=payload).status_code, 409)
+        self.assertEqual(self.login().json()["user"]["id"], user["id"])
+
+    def test_email_change_requires_current_password_and_allows_immediate_login(self):
+        user = self.register()
+        self.login()
+        new_email = "updated-" + self.email
+        profile_url = AUTH + "/profile"
+
+        self.assertEqual(self.client.put(profile_url, headers=ORIGIN, json={
+            "email": new_email, "current_password": "wrong",
+        }).status_code, 403)
+        updated = self.client.put(profile_url, headers=ORIGIN, json={
+            "email": new_email, "current_password": PASSWORD,
+        })
+        self.assertEqual(updated.status_code, 200, updated.text)
+        self.assertEqual(updated.json()["user"]["email"], new_email)
+
         self.assertEqual(self.client.post(AUTH + "/login", headers=ORIGIN, json={
             "email": self.email, "password": PASSWORD,
-        }).json()["code"], "EMAIL_VERIFICATION_REQUIRED")
-
-        def reset(code):
-            return self.client.post(AUTH + "/password/reset", headers=ORIGIN, json={
-                "code": code, "new_password": "changed account password",
-            })
-
-        self.assertEqual(reset(verification).status_code, 400)
-        self.assertEqual(self.client.post(AUTH + "/email/verify", headers=ORIGIN, json={"code": verification}).status_code, 200)
-        self.assertEqual(self.client.post(AUTH + "/email/verify", headers=ORIGIN, json={"code": verification}).status_code, 400)
-        self.login()
-        device = self.enterContext(TestClient(self.app, base_url=WEB))
-        self.login(device)
-        self.assertTrue(self.client.get(AUTH + "/me").json()["user"]["email_verified"])
-        def forgot(email):
-            return self.client.post(AUTH + "/password/forgot", headers=ORIGIN, json={"email": email})
-
-        self.assertEqual(forgot(self.email).json(), forgot("unknown@example.org").json())
-        self.assertEqual(len(self.mailer.messages), 2)
-        expired = self.mailer.latest_code()
-        stored = db.fetch_one("select token_hash from auth_account_tokens where purpose = 'reset_password' and user_id = %s", (user["id"],))
-        self.assertEqual(stored["token_hash"], tokens.token_hash(expired))
-        db.execute("update auth_account_tokens set expires_at = now() - interval '1 second' where token_hash = %s", (tokens.token_hash(expired),))
-        self.assertEqual(reset(expired).status_code, 400)
-        forgot(self.email)
-        code = self.mailer.latest_code()
-        self.assertEqual(self.client.post(AUTH + "/password/reset", headers={"Origin": "https://bad.example.org"}, json={
-            "code": code, "new_password": "changed account password",
-        }).status_code, 403)
-        with self.assertLogs("uvicorn.error.auth", "INFO") as logs:
-            self.assertEqual(reset(code).status_code, 200)
-        self.assertIn("session_revoked", " ".join(logs.output))
-        self.assertNotIn(code, " ".join(logs.output))
-        self.assertNotIn("changed account password", " ".join(logs.output))
-        self.assertEqual(reset(code).status_code, 400)
-        for client in (self.client, device):
-            for path in (AUTH + "/me", "/api/v1/game-sessions/me"):
-                self.assertEqual(client.get(path).status_code, 401)
-        self.login(password="changed account password")
-
-    def test_google_only_password_setup_requires_verified_email_code_and_same_session(self):
-        from museum_api.modules.auth.google_repository import get_or_create_google_user
-        from museum_api.modules.auth.session_repository import create_session
-
-        google_sub = "google-only-setup"
-        user = get_or_create_google_user(google_sub, self.email)
-        self.assertIsNotNone(user.email_verified_at)
-        other = self.enterContext(TestClient(self.app, base_url=WEB))
-        for client in (self.client, other):
-            session = create_session(user, True, google_subject=google_sub)
-            client.headers["Authorization"] = "Bearer " + tokens.issue_access_token(user.id, session.id)
-        started = self.client.post(AUTH + "/password/setup/start", headers=ORIGIN)
-        self.assertEqual(started.status_code, 200, started.text)
-        code = self.mailer.latest_code()
-        payload = {"code": code, "new_password": PASSWORD}
-        self.assertEqual(other.post(AUTH + "/password/setup", headers=ORIGIN, json=payload).status_code, 400)
-        self.assertEqual(self.client.post(AUTH + "/password/setup", headers=ORIGIN, json=payload).status_code, 200)
-        self.assertEqual(other.get(AUTH + "/me").status_code, 401)
-        self.assertEqual(self.login().json()["user"]["id"], user.id)
-        self.assertEqual(self.client.post(AUTH + "/password/setup", headers=ORIGIN, json=payload).status_code, 400)
-
-    def test_verification_resend_rate_limit_does_not_depend_on_account_existence(self):
-        self.register(verify=False)
-        for address in (self.email, "unknown@example.org"):
-            for _ in range(4):
-                response = self.client.post(AUTH + "/email/resend", headers=ORIGIN, json={"email": address})
-                self.assertEqual(response.status_code, 200)
-            refused = self.client.post(AUTH + "/email/resend", headers=ORIGIN, json={"email": address})
-            self.assertEqual(refused.status_code, 429)
-            self.assertGreater(int(refused.headers["retry-after"]), 0)
+        }).status_code, 401)
+        self.email = new_email
+        self.assertEqual(self.login().json()["user"]["id"], user["id"])
 
     def test_bcrypt_boundary_keeps_the_legacy_hash(self):
         prefix = "a" * 72

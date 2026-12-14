@@ -97,8 +97,6 @@
             event.preventDefault();
             clearErrors();
             setMessage("");
-            const verifyLink = document.getElementById("verifyLoginLink");
-            verifyLink.hidden = true;
 
             const email = form.email.value.trim().toLowerCase();
             const password = form.password.value;
@@ -128,86 +126,13 @@
                 window.location.href = "./profile.html";
             } catch (error) {
                 setMessage(error.message || "Không đăng nhập được, vui lòng thử lại", false);
-                verifyLink.hidden = error.code !== "EMAIL_VERIFICATION_REQUIRED";
             } finally {
                 submitButton.disabled = false;
             }
         });
     }
 
-    function setupRecovery() {
-        const mode = new URLSearchParams(window.location.search).get("auth");
-        const views = {
-            forgot: {
-                title: "Quên mật khẩu", hint: "Nhập email tài khoản để nhận mã đặt lại.",
-                button: "Gửi mã đặt lại", endpoint: "/password/forgot", fields: ["Email"],
-                next: ["reset", "Nhập mã đặt lại"],
-            },
-            resend: {
-                title: "Gửi mã xác minh", hint: "Nhập email đã dùng để đăng ký.",
-                button: "Gửi mã xác minh", endpoint: "/email/resend", fields: ["Email"],
-                next: ["verify", "Nhập mã xác minh"],
-            },
-            verify: {
-                title: "Xác minh email", hint: "Nhập mã đã gửi tới email của bạn.",
-                button: "Xác minh email", endpoint: "/email/verify", fields: ["Code"],
-                next: ["resend", "Gửi lại mã xác minh"],
-            },
-            reset: {
-                title: "Đặt lại mật khẩu", hint: "Nhập mã trong email và chọn mật khẩu mới.",
-                button: "Đặt lại mật khẩu", endpoint: "/password/reset", fields: ["Code", "Password"],
-                next: ["forgot", "Gửi mã mới"],
-            },
-        };
-        if (!Object.hasOwn(views, mode)) return false;
-        const view = views[mode];
-        document.body.classList.add("auth-recovery-page");
-        document.getElementById("loginView").hidden = true;
-        document.getElementById("recoveryView").hidden = false;
-        document.getElementById("loginTitle").textContent = view.title;
-        document.getElementById("recoveryInstructions").textContent = view.hint;
-        const recovery = document.getElementById("recoveryForm");
-        const submit = document.getElementById("recoverySubmit");
-        const status = document.getElementById("recoveryStatus");
-        const alternate = document.getElementById("recoveryAlternate");
-        submit.textContent = view.button;
-        alternate.href = "./login.html?auth=" + view.next[0];
-        alternate.textContent = view.next[1];
-        alternate.hidden = false;
-        document.getElementById("recoveryVerifyLink").hidden = mode !== "forgot";
-        for (const name of view.fields) {
-            document.getElementById("recovery" + name + "Field").hidden = false;
-            document.getElementById("recovery" + name).required = true;
-        }
-        recovery.addEventListener("submit", async (event) => {
-            event.preventDefault();
-            const fields = new FormData(recovery);
-            const payload = view.fields.includes("Email") ? { email: fields.get("email").trim() } : { code: fields.get("code").trim() };
-            if (mode === "reset") payload.new_password = fields.get("password");
-            status.textContent = "";
-            submit.disabled = true;
-            try {
-                const data = await auth.postAccount(view.endpoint, payload);
-                status.textContent = data.message;
-                status.classList.add("is-success");
-                if (mode === "verify" || mode === "reset") {
-                    recovery.reset();
-                    recovery.hidden = true;
-                    alternate.hidden = true;
-                }
-            } catch (error) {
-                status.textContent = error instanceof TypeError ? BACKEND_UNAVAILABLE_MESSAGE : error.message;
-                status.classList.remove("is-success");
-            } finally {
-                submit.disabled = false;
-            }
-        });
-        return true;
-    }
-
-    if (!setupRecovery()) {
-        setupPasswordToggles();
-        setupSocialButtons();
-        setupForm();
-    }
+    setupPasswordToggles();
+    setupSocialButtons();
+    setupForm();
 })();

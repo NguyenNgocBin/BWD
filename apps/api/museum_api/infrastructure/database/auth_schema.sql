@@ -1,6 +1,4 @@
 alter table users alter column password_hash drop not null;
-alter table users add column if not exists email_verified_at timestamptz;
-alter table users add column if not exists email_verification_required boolean not null default false;
 
 create table if not exists auth_sessions (
     id uuid primary key,
@@ -75,20 +73,6 @@ create table if not exists auth_rate_windows (
 
 create index if not exists idx_auth_rate_windows_expiry on auth_rate_windows(expires_at);
 
-create table if not exists auth_account_tokens (
-    token_hash text primary key,
-    purpose text not null check (purpose in ('verify_email', 'reset_password', 'enroll_password')),
-    user_id integer not null references users(id) on delete cascade,
-    email varchar(255) not null,
-    session_id uuid references auth_sessions(id) on delete cascade,
-    expires_at timestamptz not null,
-    consumed_at timestamptz,
-    check ((purpose = 'enroll_password') = (session_id is not null))
-);
-
-create index if not exists idx_auth_account_tokens_user_purpose on auth_account_tokens(user_id, purpose);
-create index if not exists idx_auth_account_tokens_expiry on auth_account_tokens(expires_at);
-
 -- FastAPI connects through the PostgreSQL owner account. Public data APIs have no auth-table policies.
 alter table users enable row level security;
 alter table auth_sessions enable row level security;
@@ -96,4 +80,3 @@ alter table auth_spent_refresh_tokens enable row level security;
 alter table auth_identities enable row level security;
 alter table auth_google_flows enable row level security;
 alter table auth_rate_windows enable row level security;
-alter table auth_account_tokens enable row level security;

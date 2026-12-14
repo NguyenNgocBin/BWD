@@ -78,7 +78,7 @@ Router khai báo URL, HTTP method, dependency và controller đích.
 
 | File | Endpoint được khai báo | Controller/middleware liên quan |
 |---|---|---|
-| `modules/auth/routes.py` | Các endpoint tài khoản và phiên dưới prefix `/api/v1/auth`. [Hợp đồng API](api-contract.md) | `modules/auth/controller.py`, `modules/auth/account_controller.py`. |
+| `modules/auth/routes.py` | Các endpoint tài khoản và phiên dưới prefix `/api/v1/auth`. [Hợp đồng API](api-contract.md) | `modules/auth/controller.py`. |
 | `modules/chat/routes.py` | `POST /ask`, `POST /feedback`, `GET /status` dưới prefix `/api/v1/chat`. | `modules/chat/controller.py`. |
 | `modules/games/routes.py` | `POST /` để lưu lượt chơi và `GET /me` để lấy lịch sử dưới prefix `/api/v1/game-sessions`. | `modules/games/controller.py`; cả hai yêu cầu đăng nhập. |
 | `modules/leaderboard/routes.py` | `GET /` dưới prefix `/api/v1/leaderboard`. | `modules/leaderboard/controller.py` dùng dependency `OptionalUser` cho khách và người đã đăng nhập. |

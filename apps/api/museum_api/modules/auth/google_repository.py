@@ -68,8 +68,8 @@ def get_or_create_google_user(subject, email):
                 raise GoogleAccountConflict("google_existing_email")
             cursor.execute(
                 """
-                insert into users (username, email, password_hash, email_verified_at)
-                values (%s, %s, null, now())
+                insert into users (username, email, password_hash)
+                values (%s, %s, null)
                 on conflict do nothing
                 returning *
                 """,
@@ -128,8 +128,6 @@ def unlink_google_user(user_id, session_id, confirmed_password_hash):
         user = lock_authenticated_user(cursor, user_id, session_id)
         if not user.password_hash or user.password_hash != confirmed_password_hash:
             raise GoogleAccountConflict("google_password_required")
-        if user.email_verification_required and not user.email_verified_at:
-            raise GoogleAccountConflict("google_email_verification_required")
         cursor.execute("delete from auth_identities where provider = 'google' and user_id = %s", (user_id,))
         removed = bool(cursor.rowcount)
         if removed:
