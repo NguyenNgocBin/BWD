@@ -1474,3 +1474,77 @@ body>main :is(.leader-table thead th, .leaderboard-rest-head, .tab-btn.active) {
         grid-template-columns: 1fr;
     }
 }
+.artifact-catalog {
+    padding-block: clamp(2.5rem, 5vw, 5rem);
+    scroll-margin-top: 6rem;
+}
+
+.artifact-catalog h2 {
+    font: 700 clamp(2rem, 4vw, 3rem)/1.12 "Newsreader", Georgia, serif;
+    color: var(--gold-soft);
+}
+
+.artifact-catalog-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 1rem;
+    margin-top: 1.25rem;
+    list-style: none;
+}
+
+.artifact-catalog-list a {
+    display: grid;
+    gap: 0.55rem;
+    height: 100%;
+    padding: 1rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--bg-soft);
+}
+
+.artifact-catalog-list a:hover,
+.artifact-catalog-list a:focus-visible {
+    border-color: var(--gold);
+}
+
+.artifact-catalog-list img {
+    aspect-ratio: 16 / 10;
+    object-fit: contain;
+    background: var(--bg-deep);
+    border-radius: var(--radius-sm);
+}
+
+.artifact-catalog-list p {
+    color: var(--text-muted);
+}
+
+.artifact-catalog-list span {
+    color: var(--gold-soft);
+    font-weight: 700;
+}
+.artifact-pagination:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+    color: var(--gold-soft);
+}
+
+.artifact-pagination button {
+    padding: 0.5rem 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--bg-soft);
+    color: inherit;
+}
+
+.artifact-pagination button:hover:not(:disabled) {
+    border-color: var(--gold);
+}
+
+.artifact-pagination button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}

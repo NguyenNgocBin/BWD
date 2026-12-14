@@ -59,6 +59,7 @@
                     </p>
 
                     <div class="trienlam-hero-actions">
+                        <a href="#danh-muc-hien-vat" class="hero-ghost-btn" data-motion-press>Danh mục hiện vật</a>
                         <a href="#model3d-section" class="hero-enter-btn" data-motion-press>Xem mô hình 3D</a>
                         <a href="#viewer-stage" class="hero-ghost-btn" data-motion-press>Triển lãm ảo</a>
                     </div>
@@ -108,6 +109,17 @@
         </section>
 
         <!-- ── MÔ HÌNH 3D TƯƠNG TÁC ────────────────────────────── -->
+        <section class="artifact-catalog container" id="danh-muc-hien-vat" aria-labelledby="artifact-catalog-title">
+            <h2 id="artifact-catalog-title">Danh mục hiện vật</h2>
+            <p id="artifact-catalog-status" role="status">Đang tải hiện vật…</p>
+            <ul id="artifact-catalog-list" class="artifact-catalog-list"></ul>
+            <nav id="artifact-pagination" class="artifact-pagination" aria-label="Phân trang hiện vật" hidden>
+                <button id="artifact-prev-page" type="button">← Trang trước</button>
+                <span id="artifact-page-number" aria-live="polite"></span>
+                <button id="artifact-next-page" type="button">Trang sau →</button>
+            </nav>
+        </section>
+
         <section class="museum3d-section" id="model3d-section">
             <div class="container">
                 <div class="museum3d-header" data-motion="rise">
@@ -403,6 +415,7 @@
     </script>
     <script src="../scripts/shared/scroll-reveal.js" defer></script>
     <script src="../scripts/shared/auth-ui.js"></script>
+    <script src="../scripts/features/artifact-catalog.js"></script>
     <script src="../scripts/shared/chatbox-ui.js"></script>
     <script type="module" src="../scripts/features/museum-3d.js?v=20260712-preview-models"></script>
 </body>
