@@ -187,3 +187,12 @@
     margin-block: 0.65rem;
     color: var(--text-muted);
 }
+.artifact-fields .artifact-field-error {
+    color: #ffbaa9;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.artifact-fields [aria-invalid="true"] {
+    border-color: #ffbaa9;
+}

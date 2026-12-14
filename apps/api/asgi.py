@@ -65,7 +65,32 @@ def create_asgi_app(auth_settings=None, *, runtime_settings=None):
 
     @application.exception_handler(RequestValidationError)
     async def validation_error(request: Request, error: RequestValidationError):
-        return JSONResponse({"message": "Dữ liệu gửi lên không hợp lệ."}, status_code=422)
+        payload = {"message": "Dữ liệu gửi lên không hợp lệ."}
+        if request.method in {"POST", "PUT"} and (
+            request.url.path == "/api/v1/admin/artifacts"
+            or request.url.path.startswith("/api/v1/admin/artifacts/")
+        ):
+            fields = {"name", "artifact_type", "era", "discovery_location", "image_url", "description"}
+            field_errors = {}
+            for issue in error.errors():
+                location = issue["loc"]
+                if len(location) != 2 or location[0] != "body" or location[1] not in fields:
+                    continue
+                field = location[1]
+                kind = issue["type"]
+                if kind in {"missing", "string_too_short"}:
+                    message = "Vui lòng điền thông tin này."
+                elif kind == "string_too_long":
+                    limit = 10_000 if field == "description" else 250
+                    message = f"Tối đa {limit} ký tự."
+                elif field == "image_url" and kind == "value_error":
+                    message = "Dùng đường dẫn /assets/, URL HTTPS hoặc ảnh tải lên còn tồn tại."
+                else:
+                    message = "Giá trị không hợp lệ."
+                field_errors.setdefault(field, message)
+            if field_errors:
+                payload["field_errors"] = field_errors
+        return JSONResponse(payload, status_code=422)
 
     @application.middleware("http")
     async def auth_response_headers(request, call_next):

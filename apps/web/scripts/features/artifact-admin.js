@@ -10,6 +10,57 @@
     const formTitle = document.getElementById("artifact-form-title");
     const cancelEditButton = document.getElementById("artifact-cancel-edit");
     const adminPath = "/api/v1/admin/artifacts";
+    const fields = new Map(
+        Array.from(form.querySelectorAll("[name], #artifact-image-file"), (input) => {
+            const key = input.name || "image_file";
+            const error = document.createElement("small");
+            error.id = `artifact-error-${key}`;
+            error.className = "artifact-field-error";
+            error.hidden = true;
+            input.after(error);
+            const hint = input.getAttribute("aria-describedby");
+            input.setAttribute("aria-describedby", [hint, error.id].filter(Boolean).join(" "));
+            input.addEventListener("input", () => setFieldError(key, ""));
+            return [key, { input, error }];
+        }),
+    );
+    form.noValidate = true;
+
+    function setFieldError(key, text) {
+        const field = fields.get(key);
+        if (!field) return;
+        field.error.textContent = text;
+        field.error.hidden = !text;
+        if (text) field.input.setAttribute("aria-invalid", "true");
+        else field.input.removeAttribute("aria-invalid");
+    }
+
+    function clearFieldErrors() {
+        for (const key of fields.keys()) setFieldError(key, "");
+    }
+
+    function validateForm() {
+        clearFieldErrors();
+        let firstInvalid;
+        for (const [key, { input }] of fields) {
+            let text = "";
+            if (key === "image_file") {
+                if (input.files[0]?.size > 5 * 1024 * 1024) {
+                    text = "Ảnh phải nhỏ hơn hoặc bằng 5 MB.";
+                }
+            } else if (key !== "image_url" || !imageFile.files.length) {
+                const value = input.value.trim();
+                if (input.required && !value) text = "Vui lòng điền thông tin này.";
+                else if (value.length > input.maxLength) text = `Tối đa ${input.maxLength} ký tự.`;
+            }
+            if (text) {
+                setFieldError(key, text);
+                firstInvalid ??= input;
+            }
+        }
+        firstInvalid?.focus();
+        return !firstInvalid;
+    }
     const statusLabels = new Map([
         ["draft", "Nháp"],
         ["published", "Đã xuất bản"],
@@ -91,6 +142,7 @@ row.append(actionCell);
 
 function resetForm() {
     form.reset();
+    clearFieldErrors();
     imageUrl.required = true;
     delete form.dataset.artifactId;
     formTitle.textContent = "Thêm hiện vật";
@@ -99,6 +151,7 @@ function resetForm() {
 }
 
 function startEdit(artifact) {
+    clearFieldErrors();
     imageFile.value = "";
     imageUrl.required = true;
     form.dataset.artifactId = String(artifact.id);
@@ -187,12 +240,16 @@ function createActionButton(label, path, method, { body, confirmMessage, success
 
     imageFile.addEventListener("change", () => {
         imageUrl.required = imageFile.files.length === 0;
+        setFieldError("image_file", "");
+        if (imageFile.files.length) setFieldError("image_url", "");
         formMessage.textContent = "";
     });
 
    form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (submitButton.disabled) return;
+    formMessage.textContent = "";
+    if (!validateForm()) return;
 
     const artifactId = form.dataset.artifactId;
     const path = artifactId
@@ -209,9 +266,6 @@ function createActionButton(label, path, method, { body, confirmMessage, success
     try {
         const file = imageFile.files[0];
         if (file) {
-            if (file.size > 5 * 1024 * 1024) {
-                throw new Error("Ảnh phải nhỏ hơn hoặc bằng 5 MB.");
-            }
             formMessage.textContent = "Đang tải ảnh…";
             const upload = await window.DongSonAuth.authenticatedFetch(`${adminPath}/images`, {
                 method: "POST",
@@ -219,6 +273,13 @@ function createActionButton(label, path, method, { body, confirmMessage, success
                 body: file,
             });
             const result = await upload.json().catch(() => ({}));
+            if (upload.status === 413 || upload.status === 415) {
+                setFieldError("image_file", result.detail || "Tệp ảnh không hợp lệ.");
+                formMessage.textContent = "";
+                imageFile.disabled = false;
+                imageFile.focus();
+                return;
+            }
             if (!upload.ok || !result.image_url) {
                 throw new Error(result.detail || result.message || "Không tải được ảnh.");
             }
@@ -236,6 +297,19 @@ function createActionButton(label, path, method, { body, confirmMessage, success
 
         if (!response.ok) {
             const result = await response.json().catch(() => ({}));
+            if (response.status === 422 && result.field_errors) {
+                let firstInvalid;
+                for (const [key, text] of Object.entries(result.field_errors)) {
+                    if (!fields.has(key) || typeof text !== "string") continue;
+                    setFieldError(key, text);
+                    firstInvalid ??= fields.get(key).input;
+                }
+                if (firstInvalid) {
+                    formMessage.textContent = "";
+                    firstInvalid.focus();
+                    return;
+                }
+            }
             const detail = typeof result.detail === "string"
                 ? result.detail
                 : result.message;
