@@ -15,6 +15,7 @@ class User:
     class_group: str | None
     email_verified_at: datetime | None = None
     email_verification_required: bool = False
+    is_admin: bool = False
 
 
 # Chuyen du lieu dang dict tu database thanh doi tuong User de de su dung.
@@ -32,6 +33,7 @@ def row_to_user(row):
         class_group=row.get("class_group"),
         email_verified_at=row.get("email_verified_at"),
         email_verification_required=row.get("email_verification_required", False),
+        is_admin=bool(row.get("is_admin", False)),
     )
 
 

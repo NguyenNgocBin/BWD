@@ -22,6 +22,7 @@ def build_user_response(user):
         "avatar": user.avatar,
         "total_score": user.total_score,
         "class_group": user.class_group,
+        "is_admin": user.is_admin,
         "has_password": user.password_hash is not None,
         "email_verified": user.email_verified_at is not None,
         "google_linked": google_repository.user_has_google(user.id),
