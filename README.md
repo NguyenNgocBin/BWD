@@ -157,6 +157,8 @@ Nếu chạy thành công, backend sẽ hoạt động tại:
 http://localhost:5000
 ```
 
+Xem và thử các endpoint trong [Swagger UI](http://localhost:5000/docs). [Hướng dẫn dùng Swagger UI](docs/operations/swagger-ui.md)
+
 Kiểm tra nhanh server:
 
 ```text
