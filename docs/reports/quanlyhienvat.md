@@ -63,10 +63,10 @@ Phản hồi phân trang gồm `items`, `page`, `page_size`, `total` và `total_
 
 ## Mã nguồn chính
 
-- [Module FastAPI hiện vật](../../../../apps/api/museum_api/modules/artifacts/) gồm router, controller, service, repository và xử lý ảnh. Luồng backend đi từ **Route → Controller → Service → Repository → PostgreSQL**.
-- [Trang quản lý](../../../../apps/web/pages/quan-ly-hien-vat.html), [JavaScript quản trị](../../../../apps/web/scripts/features/artifact-admin.js) và [CSS quản trị](../../../../apps/web/styles/pages/artifact-admin.css).
-- [Trang Triển lãm](../../../../apps/web/pages/trienlam.html), [JavaScript danh mục](../../../../apps/web/scripts/features/artifact-catalog.js) và [trang chi tiết](../../../../apps/web/pages/hien-vat.html).
-- [Schema bảng ảnh](../../../../apps/api/museum_api/infrastructure/database/artifact_image_schema.sql) và [SQL nhập hiện vật cũ](../../../../apps/api/scripts/seed_legacy_artifacts.sql).
+- [Module FastAPI hiện vật](../../apps/api/museum_api/modules/artifacts/) gồm router, controller, service, repository và xử lý ảnh. Luồng backend đi từ **Route → Controller → Service → Repository → PostgreSQL**.
+- [Trang quản lý](../../apps/web/pages/quan-ly-hien-vat.html), [JavaScript quản trị](../../apps/web/scripts/features/artifact-admin.js) và [CSS quản trị](../../apps/web/styles/pages/artifact-admin.css).
+- [Trang Triển lãm](../../apps/web/pages/trienlam.html), [JavaScript danh mục](../../apps/web/scripts/features/artifact-catalog.js) và [trang chi tiết](../../apps/web/pages/hien-vat.html).
+- [Schema bảng ảnh](../../apps/api/museum_api/infrastructure/database/artifact_image_schema.sql) và [SQL nhập hiện vật cũ](../../apps/api/scripts/seed_legacy_artifacts.sql).
 
 ## Kiểm tra và demo
 
