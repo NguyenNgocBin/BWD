@@ -19,6 +19,8 @@ from museum_api.modules.chat.routes import chat_router
 from museum_api.modules.games.routes import game_session_router
 from museum_api.modules.leaderboard.routes import leaderboard_router
 from museum_api.modules.progression.routes import progression_router
+from museum_api.modules.artifacts.routes import register_artifact_routes
+
 
 
 load_dotenv(API_ROOT / ".env")
@@ -77,7 +79,7 @@ def create_asgi_app(auth_settings=None, *, runtime_settings=None):
         CORSMiddleware,
         allow_origins=list(settings.allowed_origins),
         allow_credentials=True,
-        allow_methods=["GET", "POST", "PUT", "OPTIONS"],
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=["Authorization", "Content-Type"],
     )
     application.include_router(auth_router)
@@ -86,6 +88,9 @@ def create_asgi_app(auth_settings=None, *, runtime_settings=None):
     application.include_router(leaderboard_router)
     application.include_router(progression_router)
     application.include_router(system_router)
+    application.include_router(system_router)
+
+    register_artifact_routes(application)
     return application
 
 

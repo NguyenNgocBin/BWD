@@ -28,6 +28,11 @@
     </header>
 
     <main class="artifact-detail-main">
+        <div class="container artifact-detail-toolbar">
+            <a class="artifact-map-link" href="./trienlam.html#danh-muc-hien-vat">← Về danh mục</a>
+            <p id="artifactDetailStatus" role="status">Đang tải hiện vật…</p>
+        </div>
+        <div id="artifactDetailBody" hidden>
         <section class="artifact-hero container">
             <div class="artifact-image" data-motion="visual"><img id="artifactImage" src="../assets/images/TrongDong.png" alt="Hiện vật Đông Sơn"></div>
             <div class="artifact-intro">
@@ -50,10 +55,11 @@
             <article class="artifact-questions"><h2>Câu hỏi liên quan</h2><div id="artifactQuestions"></div></article>
         </section>
 
-        <section class="artifact-more container">
+        <section class="artifact-more container" hidden>
             <h2>Khám phá hiện vật khác</h2>
             <nav id="artifactNavigation" aria-label="Danh sách hiện vật"></nav>
         </section>
+        </div>
     </main>
     <script src="../scripts/shared/scroll-reveal.js" defer></script>
     <script src="../scripts/shared/auth-ui.js"></script>

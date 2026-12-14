@@ -24,3 +24,14 @@ body { background: linear-gradient(180deg,#241a13,#16110d); color:#eee2cf; }
 .artifact-more nav { display:flex; flex-wrap:wrap; gap:10px; }
 .artifact-more a { padding:10px 14px; border:1px solid rgba(201,146,42,.3); border-radius:999px; color:#f2d37d; }
 @media(max-width:760px){.artifact-hero,.artifact-content{grid-template-columns:1fr}.artifact-image{min-height:300px}.artifact-facts{grid-template-columns:1fr}.artifact-questions,.artifact-map-panel{grid-column:auto}}
+.artifact-detail-toolbar {
+    padding-block: 1rem;
+}
+
+.artifact-detail-toolbar [role="status"]:not(:empty) {
+    margin-top: 1rem;
+}
+
+.artifact-detail-main [hidden] {
+    display: none;
+}
