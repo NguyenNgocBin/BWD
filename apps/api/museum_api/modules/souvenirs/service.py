@@ -26,6 +26,10 @@ def list_admin():
     return repository.list_for_admin()
 
 
+def preview_cart(product_ids: list[int]):
+    return repository.list_cart_products(product_ids)
+
+
 # Danh sách admin lấy cả sản phẩm đã ẩn để người quản trị có thể mở bán lại.
 
 def create_product(data: dict):

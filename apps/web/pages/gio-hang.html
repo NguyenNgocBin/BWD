@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Giỏ hàng | Đông Sơn</title>
+    <link rel="stylesheet" href="../styles/base/base.css">
+    <link rel="stylesheet" href="../styles/base/layout.css">
+    <link rel="stylesheet" href="../styles/pages/souvenirs.css">
+    <script defer src="../scripts/shared/auth-ui.js"></script>
+    <script defer src="../scripts/shared/souvenir-cart.js"></script>
+    <script defer src="../scripts/features/souvenir-cart-page.js"></script>
+</head>
+<body>
+    <header class="header"><div class="nav container"><a class="logo-text" href="../index.html">Đông Sơn</a></div></header>
+    <main class="container souvenirs">
+        <a href="./do-luu-niem.html">← Đồ lưu niệm</a>
+        <h1>Giỏ hàng</h1>
+        <p id="cart-status" role="status">Đang tải giỏ hàng…</p>
+        <ul id="cart-items" class="souvenir-grid"></ul>
+        <div class="souvenir-actions" id="cart-summary" hidden>
+            <strong id="cart-subtotal"></strong>
+            <a class="souvenir-primary" href="./dat-hang.html" id="cart-checkout" hidden>Tiến hành đặt hàng</a>
+        </div>
+    </main>
+</body>
+</html>

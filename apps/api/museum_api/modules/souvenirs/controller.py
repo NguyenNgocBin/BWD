@@ -64,6 +64,10 @@ def list_admin():
     return service.list_admin()
 
 
+def preview_cart(ids: Annotated[list[Annotated[int, Field(ge=1, le=9_007_199_254_740_991)]], Query(min_length=1, max_length=50)]):
+    return service.preview_cart(ids)
+
+
 # Router kiểm tra quyền quản trị trước khi chạy hàm lấy danh sách.
 
 def create(payload: ProductCreateInput):

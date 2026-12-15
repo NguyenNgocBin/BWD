@@ -22,6 +22,7 @@ admin_router = APIRouter(
 # Prefix và dependency của router quản trị áp dụng cho tất cả endpoint thuộc router này.
 
 public_router.get("")(controller.list_public)
+public_router.get("/cart-preview")(controller.preview_cart)
 admin_router.get("")(controller.list_admin)
 admin_router.post("", status_code=201)(controller.create)
 admin_router.put("/{product_id}")(controller.update)

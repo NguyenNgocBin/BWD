@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="../styles/base/layout.css">
     <link rel="stylesheet" href="../styles/pages/souvenirs.css">
     <script defer src="../scripts/shared/auth-ui.js"></script>
+    <script defer src="../scripts/shared/souvenir-cart.js"></script>
     <script defer src="../scripts/features/souvenir-catalog.js"></script>
     <!-- Script xác thực cung cấp địa chỉ API trước khi script danh mục chạy. -->
 </head>
@@ -21,6 +22,8 @@
     <main class="container souvenirs">
         <a href="../index.html">← Trang chủ</a>
         <h1>Đồ lưu niệm</h1>
+        <a href="./gio-hang.html" id="souvenir-cart-link">Giỏ hàng</a>
+        <p id="souvenir-cart-status" role="status"></p>
         <p id="souvenir-status" role="status">Đang tải sản phẩm…</p>
         <ul id="souvenir-list" class="souvenir-grid"></ul>
         <!-- JavaScript dựng thẻ sản phẩm từ API và chèn vào danh sách này. -->

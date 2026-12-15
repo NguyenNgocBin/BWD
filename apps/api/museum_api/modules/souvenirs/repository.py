@@ -22,6 +22,13 @@ def list_for_admin():
     return db.fetch_all(f"select {PRODUCT_COLUMNS} from souvenir_products order by id desc")
 
 
+def list_cart_products(product_ids: list[int]):
+    return db.fetch_all(
+        f"select {PRODUCT_COLUMNS} from souvenir_products where is_active and id = any(%s)",
+        (product_ids,),
+    )
+
+
 # Danh sách admin gồm cả sản phẩm đang bán và đã ẩn.
 
 def insert_product(slug: str, data: dict):

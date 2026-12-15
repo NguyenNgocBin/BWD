@@ -85,6 +85,19 @@
     font-weight: 700;
 }
 
+.souvenir-primary {
+    display: inline-block;
+    padding: 0.45rem 0.7rem;
+    border-radius: var(--radius-sm);
+    background: var(--gold);
+    color: var(--bg-deep);
+    font-weight: 700;
+}
+
+.souvenir-primary[hidden] {
+    display: none;
+}
+
 .souvenirs button:disabled {
     opacity: 0.55;
     cursor: default;
