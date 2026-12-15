@@ -1,0 +1,131 @@
+.souvenirs {
+    padding-block: clamp(2rem, 5vw, 4rem);
+}
+
+.souvenirs h1,
+.souvenirs h2,
+.souvenirs h3 {
+    color: var(--gold-soft);
+    font-family: "Newsreader", Georgia, serif;
+}
+
+.souvenirs h1 {
+    font-size: clamp(2.4rem, 5vw, 4rem);
+    margin-block: 0.6rem 1rem;
+}
+
+.souvenirs [role="status"]:not(:empty) {
+    margin-block: 1rem;
+    color: var(--text-muted);
+}
+
+.souvenir-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: 1rem;
+    list-style: none;
+}
+
+.souvenir-panel {
+    padding: 1rem;
+    background: var(--bg-soft);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    overflow-wrap: anywhere;
+}
+/* Các thẻ sản phẩm dùng nền nâu và viền theo biến màu chung của Đông Sơn. */
+
+.souvenir-panel img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: contain;
+    background: var(--bg-deep);
+    border-radius: var(--radius-sm);
+    margin-bottom: 0.85rem;
+}
+/* Tỉ lệ khung ảnh ổn định giúp thẻ giữ bố cục trong lúc ảnh tải. */
+
+.souvenir-panel p {
+    color: var(--text-muted);
+    margin-block: 0.35rem 0.75rem;
+}
+
+.souvenir-availability {
+    display: block;
+    margin-top: 0.4rem;
+    color: #bce4d8;
+}
+
+.souvenir-availability[data-available="false"] {
+    color: #ffbaa9;
+}
+
+.souvenir-actions:not([hidden]) {
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin-top: 0.85rem;
+}
+
+.souvenirs button,
+.souvenirs input:not([type="checkbox"]),
+.souvenirs textarea {
+    font: inherit;
+    color: var(--text);
+    background: var(--bg-deep);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 0.45rem 0.7rem;
+}
+
+.souvenirs button[type="submit"] {
+    background: var(--gold);
+    color: var(--bg-deep);
+    font-weight: 700;
+}
+
+.souvenirs button:disabled {
+    opacity: 0.55;
+    cursor: default;
+}
+
+.souvenirs :focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 3px;
+}
+
+.souvenir-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 0.8rem;
+    margin-block: 1rem;
+}
+/* Lưới tự đưa các ô nhập xuống một cột trên màn hình nhỏ. */
+
+.souvenir-fields label:not([hidden]) {
+    display: grid;
+    gap: 0.3rem;
+}
+
+.souvenir-fields input,
+.souvenir-fields textarea {
+    width: 100%;
+}
+
+.souvenir-wide {
+    grid-column: 1 / -1;
+}
+
+#souvenir-inventory {
+    margin-top: 1.5rem;
+}
+
+#souvenir-inventory h2 {
+    margin-bottom: 0.75rem;
+}
+
+#souvenir-inventory input {
+    display: block;
+    width: 8rem;
+}

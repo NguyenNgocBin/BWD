@@ -20,6 +20,7 @@ from museum_api.modules.games.routes import game_session_router
 from museum_api.modules.leaderboard.routes import leaderboard_router
 from museum_api.modules.progression.routes import progression_router
 from museum_api.modules.artifacts.routes import register_artifact_routes
+from museum_api.modules.souvenirs import routes as souvenir_routes
 
 
 
@@ -91,6 +92,8 @@ def create_asgi_app(auth_settings=None, *, runtime_settings=None):
     application.include_router(system_router)
 
     register_artifact_routes(application)
+    application.include_router(souvenir_routes.public_router)
+    application.include_router(souvenir_routes.admin_router)
     return application
 
 

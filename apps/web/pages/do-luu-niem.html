@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Đồ lưu niệm | Đông Sơn</title>
+    <link rel="stylesheet" href="../styles/base/base.css">
+    <link rel="stylesheet" href="../styles/base/layout.css">
+    <link rel="stylesheet" href="../styles/pages/souvenirs.css">
+    <script defer src="../scripts/shared/auth-ui.js"></script>
+    <script defer src="../scripts/features/souvenir-catalog.js"></script>
+    <!-- Script xác thực cung cấp địa chỉ API trước khi script danh mục chạy. -->
+</head>
+<body>
+    <header class="header">
+        <div class="nav container">
+            <a class="logo-text" href="../index.html">Đông Sơn</a>
+            <a class="btn-login" href="./login.html">Đăng nhập</a>
+        </div>
+    </header>
+    <main class="container souvenirs">
+        <a href="../index.html">← Trang chủ</a>
+        <h1>Đồ lưu niệm</h1>
+        <p id="souvenir-status" role="status">Đang tải sản phẩm…</p>
+        <ul id="souvenir-list" class="souvenir-grid"></ul>
+        <!-- JavaScript dựng thẻ sản phẩm từ API và chèn vào danh sách này. -->
+        <nav id="souvenir-pagination" class="souvenir-actions" aria-label="Phân trang đồ lưu niệm" hidden>
+            <button type="button" id="souvenir-prev">Trang trước</button>
+            <span id="souvenir-page" aria-live="polite"></span>
+            <button type="button" id="souvenir-next">Trang sau</button>
+        </nav>
+        <!-- Thanh chuyển trang hiện khi có trang sau hoặc có thể quay lại trang trước. -->
+    </main>
+</body>
+</html>

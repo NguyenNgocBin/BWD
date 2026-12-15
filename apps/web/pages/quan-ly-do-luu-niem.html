@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Quản lý đồ lưu niệm | Đông Sơn</title>
+    <link rel="stylesheet" href="../styles/base/base.css">
+    <link rel="stylesheet" href="../styles/base/layout.css">
+    <link rel="stylesheet" href="../styles/pages/souvenirs.css">
+    <script defer src="../scripts/shared/auth-ui.js"></script>
+    <script defer src="../scripts/features/souvenir-admin.js"></script>
+</head>
+<body>
+    <header class="header">
+        <div class="nav container">
+            <a class="logo-text" href="../index.html">Đông Sơn</a>
+            <a class="btn-login" href="./login.html">Đăng nhập</a>
+        </div>
+    </header>
+    <main class="container souvenirs">
+        <a href="./profile.html">← Cá nhân</a>
+        <h1>Quản lý đồ lưu niệm</h1>
+        <p id="souvenir-admin-status" role="status">Đang tải sản phẩm…</p>
+        <form class="souvenir-panel" id="souvenir-form" aria-labelledby="souvenir-form-title" hidden>
+            <h2 id="souvenir-form-title">Thêm sản phẩm</h2>
+            <div class="souvenir-fields">
+                <label>Tên <input name="name" maxlength="150" required></label>
+                <label>Giá (₫) <input name="price_vnd" type="number" min="0" max="1000000000000" required></label>
+                <label>Đường dẫn ảnh <input name="image_url" maxlength="500" placeholder="/assets/images/…" required></label>
+                <label id="souvenir-initial-stock">Tồn kho ban đầu
+                    <input name="stock_quantity" type="number" min="0" max="2147483647" value="0" required>
+                </label>
+                <label class="souvenir-wide">Mô tả <textarea name="description" maxlength="2000" rows="3"></textarea></label>
+            </div>
+            <label><input name="is_active" type="checkbox" checked> Hiển thị trong danh mục</label>
+            <div class="souvenir-actions">
+                <button type="submit">Lưu sản phẩm</button>
+                <button type="button" id="souvenir-cancel-edit" hidden>Hủy sửa</button>
+            </div>
+        </form>
+        <!-- Form dùng chung cho thêm và sửa. Tồn kho ban đầu chỉ gửi khi thêm sản phẩm. -->
+        <section id="souvenir-inventory" aria-labelledby="souvenir-inventory-title" hidden>
+            <h2 id="souvenir-inventory-title">Danh sách sản phẩm</h2>
+            <ul id="souvenir-admin-list" class="souvenir-grid"></ul>
+        </section>
+        <!-- JavaScript hiện danh sách và thao tác quản trị sau khi API xác nhận quyền. -->
+    </main>
+</body>
+</html>

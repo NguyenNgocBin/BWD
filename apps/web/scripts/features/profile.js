@@ -58,8 +58,10 @@
 
     let pendingAvatar = null;
     const manageArtifactsLink = document.getElementById("manage-artifacts-link");
+    const manageSouvenirsLink = document.getElementById("manage-souvenirs-link");
 
     async function updateArtifactAccess(user) {
+        manageSouvenirsLink.hidden = user?.is_admin !== true;
         manageArtifactsLink.hidden = user?.is_admin !== true;
         if (!user || user.is_admin === true) return;
 
