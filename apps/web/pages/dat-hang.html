@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Đặt hàng | Đông Sơn</title>
+    <link rel="stylesheet" href="../styles/base/base.css">
+    <link rel="stylesheet" href="../styles/base/layout.css">
+    <link rel="stylesheet" href="../styles/pages/souvenirs.css">
+    <script defer src="../scripts/shared/auth-ui.js"></script>
+    <script defer src="../scripts/shared/souvenir-cart.js"></script>
+    <script defer src="../scripts/shared/souvenir-orders.js"></script>
+    <script defer src="../scripts/features/souvenir-checkout.js"></script>
+</head>
+<body>
+    <header class="header"><div class="nav container"><a class="logo-text" href="../index.html">Đông Sơn</a></div></header>
+    <main class="container souvenirs">
+        <a href="./gio-hang.html">← Giỏ hàng</a>
+        <h1>Đặt hàng</h1>
+        <p id="checkout-status" role="status">Đang kiểm tra giỏ hàng…</p>
+        <div id="checkout-quote" class="souvenir-panel" hidden></div>
+        <form id="checkout-form" class="souvenir-panel" hidden>
+            <h2>Thông tin giao hàng</h2>
+            <div class="souvenir-fields">
+                <label>Tên người nhận <input name="recipient_name" autocomplete="name" required maxlength="150"></label>
+                <label>Số điện thoại <input name="recipient_phone" type="tel" autocomplete="tel" required pattern="\+?[0-9]{9,15}" maxlength="16"></label>
+                <label>Tỉnh/thành <input name="shipping_province" autocomplete="address-level1" required maxlength="150"></label>
+                <label>Xã/phường <input name="shipping_ward" autocomplete="address-level3" required maxlength="150"></label>
+                <label class="souvenir-wide">Địa chỉ cụ thể <input name="shipping_address_line" autocomplete="street-address" required maxlength="250"></label>
+                <label class="souvenir-wide">Ghi chú giao hàng <textarea name="shipping_note" maxlength="250" rows="2"></textarea></label>
+            </div>
+            <button type="submit">Xác nhận đặt hàng COD</button>
+        </form>
+        <button id="checkout-retry" type="button" hidden>Kiểm tra lại đơn đã gửi</button>
+    </main>
+</body>
+</html>
