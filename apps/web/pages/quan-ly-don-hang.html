@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Quản lý đơn hàng | Đông Sơn</title>
+    <link rel="stylesheet" href="../styles/base/base.css">
+    <link rel="stylesheet" href="../styles/base/layout.css">
+    <link rel="stylesheet" href="../styles/pages/souvenirs.css">
+    <script defer src="../scripts/shared/auth-ui.js"></script>
+    <script defer src="../scripts/shared/souvenir-orders.js"></script>
+    <script defer src="../scripts/features/souvenir-order-page.js"></script>
+</head>
+<body>
+    <header class="header"><div class="nav container"><a class="logo-text" href="../index.html">Đông Sơn</a></div></header>
+    <main class="container souvenirs" data-orders-admin>
+        <a href="./profile.html">← Cá nhân</a>
+        <h1>Quản lý đơn hàng</h1>
+        <label>Trạng thái <select id="orders-filter"><option value="">Tất cả</option></select></label>
+        <p id="orders-status" role="status">Đang tải đơn hàng…</p>
+        <a href="./login.html" id="orders-login" hidden>Đăng nhập</a>
+        <section id="order-detail" class="souvenir-panel" aria-label="Chi tiết đơn hàng" hidden></section>
+        <ul id="orders-list" class="souvenir-grid"></ul>
+        <nav id="orders-pagination" class="souvenir-actions" aria-label="Phân trang đơn hàng" hidden>
+            <button type="button" id="orders-prev">Trang trước</button>
+            <span id="orders-page" aria-live="polite"></span>
+            <button type="button" id="orders-next">Trang sau</button>
+        </nav>
+    </main>
+</body>
+</html>
