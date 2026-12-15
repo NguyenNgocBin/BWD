@@ -12,6 +12,7 @@ class User:
     avatar: str
     total_score: int
     class_group: str | None
+    is_admin: bool = False
 
 
 # Chuyen du lieu dang dict tu database thanh doi tuong User de de su dung.
@@ -27,6 +28,7 @@ def row_to_user(row):
         avatar=row["avatar"],
         total_score=row["total_score"],
         class_group=row.get("class_group"),
+        is_admin=bool(row.get("is_admin", False)),
     )
 
 

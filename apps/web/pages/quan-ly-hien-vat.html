@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Quản lý hiện vật | Đông Sơn</title>
+    <link rel="stylesheet" href="../styles/base/base.css">
+    <link rel="stylesheet" href="../styles/base/layout.css">
+    <link rel="stylesheet" href="../styles/pages/artifact-admin.css">
+    <script defer src="../scripts/shared/auth-ui.js"></script>
+    <script defer src="../scripts/features/artifact-admin.js"></script>
+</head>
+<body>
+    <header class="header">
+        <div class="nav container">
+            <a class="logo-text" href="../index.html">Đông Sơn</a>
+            <div class="nav-action">
+                <a class="btn-login" href="./login.html">Đăng nhập</a>
+            </div>
+        </div>
+    </header>
+    <main class="container artifact-admin">
+        <a class="artifact-back" href="./profile.html">← Cá nhân</a>
+        <h1>Quản lý hiện vật</h1>
+        <form class="artifact-form" id="artifact-form" aria-labelledby="artifact-form-title" hidden>
+            <h2 id="artifact-form-title">Thêm hiện vật</h2>
+            <div class="artifact-fields">
+                <label>Tên hiện vật <input name="name" maxlength="250" required></label>
+                <label>Loại <input name="artifact_type" maxlength="250" required></label>
+                <label>Niên đại <input name="era" maxlength="250" required></label>
+                <label>Nơi phát hiện <input name="discovery_location" maxlength="250" required></label>
+                <label class="artifact-wide">Tải ảnh hiện vật
+                    <input id="artifact-image-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" aria-describedby="artifact-upload-hint">
+                    <small id="artifact-upload-hint">JPG, PNG, WebP hoặc GIF, tối đa 5 MB.</small>
+                </label>
+                <label class="artifact-wide">Hoặc dùng đường dẫn ảnh
+                    <input name="image_url" maxlength="250" required aria-describedby="artifact-image-hint">
+                    <small id="artifact-image-hint">Dùng đường dẫn /assets/ hoặc URL HTTPS nếu không chọn tệp.</small>
+                </label>
+                <label class="artifact-wide">Mô tả
+                    <textarea name="description" maxlength="10000" rows="4" required></textarea>
+                </label>
+            </div>
+            <div class="artifact-form-actions">
+                <button class="artifact-button artifact-button-primary" type="submit">Lưu bản nháp</button>
+                <button class="artifact-button" type="button" id="artifact-cancel-edit" hidden>Hủy sửa</button>
+            </div>
+            <p id="artifact-form-message" role="status"></p>
+        </form>
+        <section aria-labelledby="artifact-list-title">
+            <h2 id="artifact-list-title">Danh sách hiện vật</h2>
+            <p id="artifact-message" role="status">Đang tải danh sách…</p>
+            <div class="artifact-table-wrap" id="artifact-table-wrap" role="region" aria-labelledby="artifact-list-title" tabindex="0" hidden>
+            <table class="artifact-table" aria-labelledby="artifact-list-title">
+                <thead>
+                    <tr>
+                        <th scope="col">Hiện vật</th>
+                        <th scope="col">Loại</th>
+                        <th scope="col">Niên đại</th>
+                        <th scope="col">Nơi phát hiện</th>
+                        <th scope="col">Trạng thái</th>
+                        <th scope="col">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody id="artifact-list"></tbody>
+            </table>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

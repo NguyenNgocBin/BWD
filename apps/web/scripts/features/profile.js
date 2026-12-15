@@ -57,6 +57,21 @@
     };
 
     let pendingAvatar = null;
+    const manageArtifactsLink = document.getElementById("manage-artifacts-link");
+
+    async function updateArtifactAccess(user) {
+        manageArtifactsLink.hidden = user?.is_admin !== true;
+        if (!user || user.is_admin === true) return;
+
+        try {
+            const response = await authenticatedFetch("/api/v1/admin/artifacts");
+            if (getUser()?.id === user.id) {
+                manageArtifactsLink.hidden = response.status !== 200;
+            }
+        } catch {
+            // Keep the link hidden when access cannot be confirmed.
+        }
+    }
 
     function dashboardCacheKey(user) {
         return user?.id ? `dongsonProfileDashboardV1:${user.id}` : null;
@@ -169,6 +184,7 @@
 
         const totalScore = formatScore(user.total_score || 0);
         const finalAvatar = resolveAvatarAsset(resolveAvatarValue(user.avatar));
+
 
         if (els.name) els.name.textContent = user.username || "Người dùng";
         if (els.subtitle) {
@@ -651,5 +667,9 @@
         });
     }
 
+    window.addEventListener("dongson:auth-changed", ({ detail }) => {
+        updateArtifactAccess(detail.user);
+    });
+    updateArtifactAccess(getUser());
     hydrateProfile();
 })();
