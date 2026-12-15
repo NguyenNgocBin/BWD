@@ -1492,6 +1492,43 @@ body>main :is(.leader-table thead th, .leaderboard-rest-head, .tab-btn.active) {
     list-style: none;
 }
 
+.artifact-catalog-search {
+    margin-top: 1rem;
+    color: var(--text-muted);
+}
+
+.artifact-catalog-search label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-weight: 700;
+}
+
+.artifact-catalog-search > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.artifact-catalog-search input,
+.artifact-catalog-search button {
+    padding: 0.55rem 0.8rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--bg-soft);
+    color: var(--gold-soft);
+    font: inherit;
+}
+
+.artifact-catalog-search input {
+    width: min(100%, 22rem);
+}
+
+.artifact-catalog-search button[type="submit"] {
+    background: var(--gold);
+    color: var(--bg-deep);
+    font-weight: 700;
+}
+
 .artifact-catalog-list a {
     display: grid;
     gap: 0.55rem;

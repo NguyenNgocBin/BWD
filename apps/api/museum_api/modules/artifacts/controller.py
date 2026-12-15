@@ -58,10 +58,14 @@ class ArtifactInput(BaseModel):
 
 #lay danh sach hien vat cong khai
 
-def list_public(page: Annotated[int | None, Query(ge=1, le=1_000_000)] = None):
-    if page is None:
+def list_public(
+    page: Annotated[int | None, Query(ge=1, le=1_000_000)] = None,
+    q: Annotated[str, Query(max_length=250)] = "",
+):
+    name = q.strip()
+    if page is None and not name:
         return service.list_published()
-    return service.list_published_page(page)
+    return service.list_published_page(page or 1, name)
 
 
 async def upload_image(request: Request):

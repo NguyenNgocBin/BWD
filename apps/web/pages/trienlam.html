@@ -111,6 +111,14 @@
         <!-- ── MÔ HÌNH 3D TƯƠNG TÁC ────────────────────────────── -->
         <section class="artifact-catalog container" id="danh-muc-hien-vat" aria-labelledby="artifact-catalog-title">
             <h2 id="artifact-catalog-title">Danh mục hiện vật</h2>
+            <form id="artifact-catalog-search" class="artifact-catalog-search" role="search" aria-label="Tìm hiện vật">
+                <label for="artifact-search-name">Tên hiện vật</label>
+                <div>
+                    <input id="artifact-search-name" name="q" type="search" maxlength="250" placeholder="Ví dụ: Ngọc Lũ">
+                    <button type="submit">Tìm kiếm</button>
+                    <button type="reset">Xóa tìm kiếm</button>
+                </div>
+            </form>
             <p id="artifact-catalog-status" role="status">Đang tải hiện vật…</p>
             <ul id="artifact-catalog-list" class="artifact-catalog-list"></ul>
             <nav id="artifact-pagination" class="artifact-pagination" aria-label="Phân trang hiện vật" hidden>

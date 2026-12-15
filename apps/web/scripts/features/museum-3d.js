@@ -591,7 +591,16 @@ document.querySelectorAll("[data-model-id]").forEach((button) => {
 
 backBtn?.addEventListener("click", backToGallery);
 resizeRenderer();
-initModelPreviews();
+if (museumSection && "IntersectionObserver" in window) {
+    const previewObserver = new IntersectionObserver((entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        previewObserver.disconnect();
+        initModelPreviews();
+    }, { rootMargin: "160px" });
+    previewObserver.observe(museumSection);
+} else {
+    initModelPreviews();
+}
 window.addEventListener("resize", () => {
     resizeRenderer();
     thumbnailViews.forEach((view) => {

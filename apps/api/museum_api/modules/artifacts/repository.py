@@ -152,25 +152,33 @@ def delete_draft(artifact_id: int):
 
 #===PHAN TRANG
 
-def list_published_page(limit: int, offset: int):
-    return db.fetch_all(
+def list_published_page(limit: int, offset: int, name: str = ""):
+    return db.fetch_one(
         """
-        select slug, name, artifact_type, image_url
-        from artifacts
-        where status = 'published'
-        order by created_at desc, id desc
-        limit %s offset %s
+        with matching as (
+            select slug, name, artifact_type, image_url, created_at, id
+            from artifacts
+            where status = 'published'
+              and strpos(lower(name), lower(%s)) > 0
+        ),
+        page_items as (
+            select *
+            from matching
+            order by created_at desc, id desc
+            limit %s offset %s
+        )
+        select (select count(*) from matching) as total,
+               coalesce(
+                   jsonb_agg(
+                       jsonb_build_object(
+                           'slug', slug, 'name', name,
+                           'artifact_type', artifact_type, 'image_url', image_url
+                       )
+                       order by created_at desc, id desc
+                   ),
+                   '[]'::jsonb
+               ) as items
+        from page_items
         """,
-        (limit, offset),
+        (name, limit, offset),
     )
-
-
-def count_published() -> int:
-    row = db.fetch_one(
-        """
-        select count(*) as total
-        from artifacts
-        where status = 'published'
-        """
-    )
-    return row["total"]

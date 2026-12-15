@@ -78,7 +78,7 @@ def delete_artifact(artifact_id: int):
 
 
 
-def list_published_page(page: int):
+def list_published_page(page: int, name: str = ""):
 
     # Quy định số hiện vật tối đa trên mỗi trang
     page_size = 4
@@ -86,18 +86,15 @@ def list_published_page(page: int):
     # Tính số bản ghi cần bỏ qua
     offset = (page - 1) * page_size
 
-    # Đếm tổng số hiện vật đã xuất bản
-    total = repository.count_published()
+    result = repository.list_published_page(page_size, offset, name)
+    total = result["total"]
 
     # Tính tổng số trang và làm tròn lên
     total_pages = (total + page_size - 1) // page_size
 
-    # Truy vấn tối đa 4 hiện vật của trang hiện tại
-    items = repository.list_published_page(page_size, offset)
-
     # Trả về dữ liệu và thông tin phân trang
     return {
-        "items": items,
+        "items": result["items"],
         "page": page,
         "page_size": page_size,
         "total": total,
