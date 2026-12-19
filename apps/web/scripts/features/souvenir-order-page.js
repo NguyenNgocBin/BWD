@@ -1,8 +1,10 @@
 (() => {
     const ui = window.SouvenirOrders;
+    const toast = window.SouvenirUI?.toast;
     const admin = Boolean(document.querySelector("[data-orders-admin]"));
     const api = admin ? "/api/v1/admin/orders" : "/api/v1/orders";
     const code = new URLSearchParams(location.search).get("code");
+    const doneSteps = document.getElementById("order-done-steps");
     const status = document.getElementById("orders-status");
     const login = document.getElementById("orders-login");
     const detail = document.getElementById("order-detail");
@@ -32,8 +34,11 @@
         const card = ui.text("li", "");
         const link = ui.text("a", order.order_code);
         link.href = `?code=${encodeURIComponent(order.order_code)}`;
-        card.className = "souvenir-panel";
-        card.append(link, ui.text("p", ui.statuses[order.status]), ui.text("strong", ui.vnd(order.total_vnd)));
+        link.className = "order-card-code";
+        const total = ui.text("strong", ui.vnd(order.total_vnd));
+        total.className = "order-card-total";
+        card.className = "souvenir-panel order-card";
+        card.append(link, ui.statusBadge(order.status), total);
         return card;
     }
 
@@ -73,8 +78,10 @@
                 : await ui.request(`${path}/cancel`, "POST");
             showDetail(updated);
             status.textContent = "Đã cập nhật đơn hàng.";
+            toast?.("Đã cập nhật trạng thái đơn hàng.");
         } catch (error) {
             showError(error);
+            toast?.(error.message, { variant: "error" });
         } finally {
             button.disabled = false;
             busy = false;
@@ -130,7 +137,8 @@
     }
 
     if (code) {
-        if (filter) filter.parentElement.hidden = true;
+        if (filter) filter.closest(".souvenir-toolbar").hidden = true;
+        if (doneSteps) doneSteps.hidden = false;
         ui.request(`${api}/${encodeURIComponent(code)}`).then((order) => {
             showDetail(order);
             status.textContent = "";

@@ -6,21 +6,64 @@
     <title>Giỏ hàng | Đông Sơn</title>
     <link rel="stylesheet" href="../styles/base/base.css">
     <link rel="stylesheet" href="../styles/base/layout.css">
-    <link rel="stylesheet" href="../styles/pages/souvenirs.css">
+    <link rel="stylesheet" href="../styles/components/souvenir-lucian.css?v=souvenir-ui-2">
+    <link rel="stylesheet" href="../styles/pages/souvenirs.css?v=souvenir-ui-2">
     <script defer src="../scripts/shared/auth-ui.js"></script>
-    <script defer src="../scripts/shared/souvenir-cart.js"></script>
-    <script defer src="../scripts/features/souvenir-cart-page.js"></script>
+    <script defer src="../scripts/shared/souvenir-ui.js?v=souvenir-ui-2"></script>
+    <script defer src="../scripts/shared/souvenir-cart.js?v=souvenir-ui-2"></script>
+    <script defer src="../scripts/features/souvenir-cart-page.js?v=souvenir-ui-2"></script>
 </head>
 <body>
-    <header class="header"><div class="nav container"><a class="logo-text" href="../index.html">Đông Sơn</a></div></header>
+    <header class="header">
+        <div class="nav container">
+            <a class="logo" href="../index.html" aria-label="Về trang chủ Đông Sơn">
+                <span class="logo-text">Đông Sơn</span>
+            </a>
+            <nav class="menu" id="menu" aria-label="Menu chính">
+                <a href="../index.html" class="menu-link">Trang chủ</a>
+                <a href="./hocvui.html" class="menu-link">Học vui</a>
+                <a href="./trienlam.html" class="menu-link">Triển lãm</a>
+                <a href="./do-luu-niem.html" class="menu-link active">Đồ lưu niệm</a>
+                <a href="./trochoi.html" class="menu-link">Trò chơi</a>
+                <a href="./bxh.html" class="menu-link">Xếp hạng</a>
+                <a href="./profile.html" class="menu-link">Cá nhân</a>
+                <a href="./tailieu.html" class="menu-link">Tài liệu</a>
+                <a href="./Map.html" class="menu-link">Bản đồ</a>
+            </nav>
+            <div class="nav-action">
+                <a class="btn-login" href="./login.html">Đăng nhập</a>
+            </div>
+        </div>
+    </header>
     <main class="container souvenirs">
-        <a href="./do-luu-niem.html">← Đồ lưu niệm</a>
-        <h1>Giỏ hàng</h1>
+        <div class="souvenir-hero">
+            <div class="souvenir-hero-copy">
+                <a class="souvenir-back" href="./do-luu-niem.html">
+                    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 5 7.5 10l5 5"/></svg>
+                    Đồ lưu niệm
+                </a>
+                <h1>Giỏ hàng</h1>
+                <p class="souvenir-lead">Kiểm tra lại số lượng và tình trạng tồn kho trước khi xác nhận giao hàng COD.</p>
+            </div>
+            <div data-checkout-steps="0"></div>
+        </div>
         <p id="cart-status" role="status">Đang tải giỏ hàng…</p>
-        <ul id="cart-items" class="souvenir-grid"></ul>
-        <div class="souvenir-actions" id="cart-summary" hidden>
-            <strong id="cart-subtotal"></strong>
-            <a class="souvenir-primary" href="./dat-hang.html" id="cart-checkout" hidden>Tiến hành đặt hàng</a>
+        <section id="cart-empty" class="souvenir-panel souvenir-empty" hidden>
+            <h2>Giỏ hàng đang trống</h2>
+            <p>Hãy chọn những món đồ lưu niệm mang hoa văn Đông Sơn từ danh mục cửa hàng.</p>
+            <a class="souvenir-primary" href="./do-luu-niem.html">Khám phá đồ lưu niệm</a>
+        </section>
+        <div class="souvenir-split" id="cart-layout">
+            <ul id="cart-items" class="souvenir-stack"></ul>
+            <aside class="souvenir-panel souvenir-summary-card" id="cart-summary" hidden>
+                <h2>Tóm tắt giỏ hàng</h2>
+                <div class="souvenir-summary-total">
+                    <span>Tạm tính</span>
+                    <strong id="cart-subtotal"></strong>
+                </div>
+                <p class="souvenir-summary-note">Phí giao hàng COD cố định sẽ được tính chi tiết ở bước đặt hàng.</p>
+                <a class="souvenir-primary" href="./dat-hang.html" id="cart-checkout" hidden>Tiến hành đặt hàng</a>
+            </aside>
         </div>
     </main>
 </body>

@@ -27,30 +27,61 @@
         return node;
     }
 
+    function statusBadge(statusKey) {
+        const badge = text("span", statuses[statusKey] || statusKey);
+        badge.className = "order-status-badge";
+        badge.dataset.status = statusKey;
+        return badge;
+    }
+
+    function row(className, label, value, tag = "p") {
+        const node = document.createElement(tag);
+        node.className = className;
+        node.append(text("span", label), text("strong", value));
+        return node;
+    }
+
     function renderAmounts(target, data) {
+        const heading = text("h2", "Chi tiết thanh toán COD");
         const lines = document.createElement("ul");
+        lines.className = "souvenir-quote-list";
         for (const item of data.items) {
-            lines.append(text("li", `${item.product_name} × ${item.quantity} · ${vnd(item.unit_price_vnd)} / món`));
+            const li = document.createElement("li");
+            li.append(
+                text("span", `${item.product_name} × ${item.quantity}`),
+                text("span", vnd(item.unit_price_vnd * item.quantity)),
+            );
+            lines.append(li);
         }
-        target.replaceChildren(lines, text("p", `Tiền hàng: ${vnd(data.subtotal_vnd)}`),
-            text("p", `Phí giao: ${vnd(data.shipping_fee_vnd)}`),
-            text("strong", `Tổng COD: ${vnd(data.total_vnd)}`));
+        target.replaceChildren(
+            heading,
+            lines,
+            row("souvenir-quote-row", "Tiền hàng", vnd(data.subtotal_vnd)),
+            row("souvenir-quote-row", "Phí giao hàng COD", vnd(data.shipping_fee_vnd)),
+            row("souvenir-quote-total", "Tổng thanh toán COD", vnd(data.total_vnd), "div"),
+        );
     }
 
     function renderOrder(target, order) {
-        target.replaceChildren(
-            text("h2", order.order_code),
-            text("p", statuses[order.status]),
-            text("p", `${order.recipient_name} · ${order.recipient_phone}`),
-            text("p", [order.shipping_address_line, order.shipping_ward, order.shipping_province].join(", ")),
+        const meta = document.createElement("div");
+        meta.className = "order-detail-meta";
+        meta.append(
+            text("p", `Người nhận: ${order.recipient_name} · ${order.recipient_phone}`),
+            text("p", `Địa chỉ: ${[order.shipping_address_line, order.shipping_ward, order.shipping_province].join(", ")}`),
         );
-        if (order.shipping_note) target.append(text("p", order.shipping_note));
-        if (order.tracking_code) target.append(text("p", `Mã vận đơn: ${order.tracking_code}`));
-        if (order.status_reason) target.append(text("p", order.status_reason));
+        if (order.shipping_note) meta.append(text("p", `Ghi chú: ${order.shipping_note}`));
+        if (order.tracking_code) meta.append(text("p", `Mã vận đơn: ${order.tracking_code}`));
+        if (order.status_reason) meta.append(text("p", `Lý do cập nhật: ${order.status_reason}`));
+
         const amounts = document.createElement("div");
         renderAmounts(amounts, order);
-        target.append(amounts);
+        target.replaceChildren(
+            text("h2", order.order_code),
+            statusBadge(order.status),
+            meta,
+            amounts,
+        );
     }
 
-    window.SouvenirOrders = { request, text, renderAmounts, renderOrder, statuses, vnd };
+    window.SouvenirOrders = { request, text, statusBadge, renderAmounts, renderOrder, statuses, vnd };
 })();

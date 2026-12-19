@@ -7,6 +7,7 @@
     const stockField = document.getElementById("souvenir-initial-stock");
     const inventory = document.getElementById("souvenir-inventory");
     const list = document.getElementById("souvenir-admin-list");
+    const toast = window.SouvenirUI?.toast;
     const vnd = new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" });
     let productId = null;
     let busy = false;
@@ -56,18 +57,34 @@
 
     function productRow(product) {
         const row = document.createElement("li");
+        const head = document.createElement("div");
+        const img = document.createElement("img");
+        const info = document.createElement("div");
         const name = document.createElement("h3");
-        const summary = document.createElement("p");
+        const meta = document.createElement("div");
+        const price = document.createElement("strong");
+        const stock = document.createElement("span");
         const editButton = document.createElement("button");
         const stockForm = document.createElement("form");
         const label = document.createElement("label");
         const delta = document.createElement("input");
         const apply = document.createElement("button");
-        row.className = "souvenir-panel";
+        row.className = "souvenir-panel souvenir-admin-card";
+        head.className = "souvenir-admin-head";
+        img.src = product.image_url;
+        img.alt = product.name;
+        img.loading = "lazy";
         name.textContent = product.name;
-        summary.textContent = `${vnd.format(product.price_vnd)} · Tồn ${product.stock_quantity} · ${product.is_active ? "Đang bán" : "Đã ẩn"}`;
+        meta.className = "souvenir-admin-meta";
+        price.textContent = vnd.format(product.price_vnd);
+        stock.className = "souvenir-availability";
+        stock.dataset.available = String(product.stock_quantity > 0 && product.is_active);
+        stock.textContent = `Tồn ${product.stock_quantity} · ${product.is_active ? "Đang bán" : "Đã ẩn"}`;
+        meta.append(price, stock);
+        info.append(name, meta);
+        head.append(img, info);
         editButton.type = "button";
-        editButton.textContent = "Sửa";
+        editButton.textContent = "Sửa thông tin";
         editButton.addEventListener("click", () => { if (!busy) edit(product); });
         delta.type = "number";
         delta.step = "1";
@@ -81,6 +98,7 @@
             event.preventDefault();
             if (delta.valueAsNumber === 0) {
                 status.textContent = "Mức điều chỉnh phải khác 0.";
+                toast?.("Mức điều chỉnh phải khác 0.", { variant: "error" });
                 delta.focus();
                 return;
             }
@@ -89,7 +107,7 @@
                 delta.value = "";
             }, "Đã cập nhật tồn kho.");
         });
-        row.append(name, summary, editButton, stockForm);
+        row.append(head, editButton, stockForm);
         return row;
     }
 
@@ -113,11 +131,13 @@
         try {
             await action();
             status.textContent = confirmation;
+            toast?.(confirmation);
             await loadProducts().catch(() => {
                 status.textContent = `${confirmation} Hãy tải lại trang để xem danh sách mới.`;
             });
         } catch (error) {
             status.textContent = error.message;
+            toast?.(error.message, { variant: "error" });
         } finally {
             button.disabled = false;
             busy = false;

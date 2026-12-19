@@ -6,24 +6,58 @@
     <title>Đồ lưu niệm | Đông Sơn</title>
     <link rel="stylesheet" href="../styles/base/base.css">
     <link rel="stylesheet" href="../styles/base/layout.css">
-    <link rel="stylesheet" href="../styles/pages/souvenirs.css">
+    <link rel="stylesheet" href="../styles/components/souvenir-lucian.css?v=souvenir-ui-2">
+    <link rel="stylesheet" href="../styles/pages/souvenirs.css?v=souvenir-ui-2">
     <script defer src="../scripts/shared/auth-ui.js"></script>
-    <script defer src="../scripts/shared/souvenir-cart.js"></script>
-    <script defer src="../scripts/features/souvenir-catalog.js"></script>
+    <script defer src="../scripts/shared/souvenir-ui.js?v=souvenir-ui-2"></script>
+    <script defer src="../scripts/shared/souvenir-cart.js?v=souvenir-ui-2"></script>
+    <script defer src="../scripts/features/souvenir-catalog.js?v=souvenir-ui-2"></script>
     <!-- Script xác thực cung cấp địa chỉ API trước khi script danh mục chạy. -->
 </head>
 <body>
     <header class="header">
         <div class="nav container">
-            <a class="logo-text" href="../index.html">Đông Sơn</a>
-            <a class="btn-login" href="./login.html">Đăng nhập</a>
+            <a class="logo" href="../index.html" aria-label="Về trang chủ Đông Sơn">
+                <span class="logo-text">Đông Sơn</span>
+            </a>
+            <nav class="menu" id="menu" aria-label="Menu chính">
+                <a href="../index.html" class="menu-link">Trang chủ</a>
+                <a href="./hocvui.html" class="menu-link">Học vui</a>
+                <a href="./trienlam.html" class="menu-link">Triển lãm</a>
+                <a href="./do-luu-niem.html" class="menu-link active">Đồ lưu niệm</a>
+                <a href="./trochoi.html" class="menu-link">Trò chơi</a>
+                <a href="./bxh.html" class="menu-link">Xếp hạng</a>
+                <a href="./profile.html" class="menu-link">Cá nhân</a>
+                <a href="./tailieu.html" class="menu-link">Tài liệu</a>
+                <a href="./Map.html" class="menu-link">Bản đồ</a>
+            </nav>
+            <div class="nav-action">
+                <a class="btn-login" href="./login.html">Đăng nhập</a>
+            </div>
         </div>
     </header>
     <main class="container souvenirs">
-        <a href="../index.html">← Trang chủ</a>
-        <h1>Đồ lưu niệm</h1>
-        <a href="./gio-hang.html" id="souvenir-cart-link">Giỏ hàng</a>
-        <p id="souvenir-cart-status" role="status"></p>
+        <div class="souvenir-hero">
+            <div class="souvenir-hero-copy">
+                <a class="souvenir-back" href="../index.html">
+                    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 5 7.5 10l5 5"/></svg>
+                    Trang chủ
+                </a>
+                <h1>Đồ lưu niệm</h1>
+                <p class="souvenir-lead">Vật phẩm lưu niệm lấy cảm hứng từ hoa văn trống đồng Đông Sơn, thanh toán khi nhận hàng (COD).</p>
+            </div>
+            <div class="souvenir-hero-tools ux">
+                <a href="./gio-hang.html" id="souvenir-cart-link" class="u442-cart" aria-label="Giỏ hàng, 0 sản phẩm">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M5 7h14l-1.2 11a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/>
+                        <path d="M9 7V6a3 3 0 0 1 6 0v1"/>
+                    </svg>
+                    <span>Giỏ hàng</span>
+                    <span class="u442-bd" id="souvenir-cart-badge">0</span>
+                </a>
+            </div>
+        </div>
+        <p id="souvenir-cart-status" class="souvenir-sr-status" role="status"></p>
         <p id="souvenir-status" role="status">Đang tải sản phẩm…</p>
         <ul id="souvenir-list" class="souvenir-grid"></ul>
         <!-- JavaScript dựng thẻ sản phẩm từ API và chèn vào danh sách này. -->
