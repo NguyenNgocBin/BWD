@@ -33,6 +33,16 @@ def _cors_origins():
     return origins or "*"
 
 
+def _souvenir_shipping_fee_vnd():
+    try:
+        fee = int(os.getenv("SOUVENIR_SHIPPING_FEE_VND", "25000"))
+    except ValueError as error:
+        raise ValueError("SOUVENIR_SHIPPING_FEE_VND phải là số nguyên không âm.") from error
+    if fee < 0:
+        raise ValueError("SOUVENIR_SHIPPING_FEE_VND phải là số nguyên không âm.")
+    return fee
+
+
 @dataclass(frozen=True)
 class Settings:
     app_env: str = "development"
@@ -40,6 +50,7 @@ class Settings:
     host: str = "127.0.0.1"
     port: int = 5000
     cors_origins: CorsOrigins = "*"
+    souvenir_shipping_fee_vnd: int = 25_000
 
 
 def load_settings():
@@ -50,4 +61,5 @@ def load_settings():
         host=os.getenv("HOST", "127.0.0.1").strip() or "127.0.0.1",
         port=_env_port(),
         cors_origins=_cors_origins(),
+        souvenir_shipping_fee_vnd=_souvenir_shipping_fee_vnd(),
     )

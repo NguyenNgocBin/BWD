@@ -141,6 +141,7 @@ Từ `apps/api`, áp dụng schema và seed khi khởi tạo database hoặc c�
 
 ```bash
 python scripts/init_database.py
+python scripts/init_database.py --seed-souvenirs  # kèm 5 sản phẩm đồ lưu niệm mẫu
 ```
 
 Với database hiện có, chạy `python scripts/init_database.py --auth-only` để thêm các bảng xác thực. Khi khởi động, API không tự sửa schema. Xem [thiết lập JWT và Google](docs/operations/deployment.md).
@@ -397,6 +398,28 @@ GET  /game-sessions/me
 
 Nhóm API này dùng để lưu kết quả chơi game và lấy lịch sử chơi gần đây của người dùng đang đăng nhập.
 
+### Đồ lưu niệm & Đơn hàng COD
+
+```text
+GET   /souvenirs
+GET   /souvenirs/cart-preview
+GET   /admin/souvenirs
+POST  /admin/souvenirs
+PUT   /admin/souvenirs/{product_id}
+PATCH /admin/souvenirs/{product_id}/stock
+
+POST  /orders/quote
+POST  /orders
+GET   /orders
+GET   /orders/{code}
+POST  /orders/{code}/cancel
+GET   /admin/orders
+GET   /admin/orders/{code}
+PATCH /admin/orders/{code}/status
+```
+
+Phí giao hàng COD cố định được cấu hình qua `SOUVENIR_SHIPPING_FEE_VND` (mặc định `25000`). Chạy `python scripts/init_database.py --seed-souvenirs` để nạp 5 sản phẩm mẫu từ `apps/api/scripts/seed_souvenirs.sql`.
+
 ## Database
 
 Schema database nằm tại:
@@ -423,14 +446,20 @@ Các bảng và view chính:
 apps/web/index.html
 apps/web/pages/Map.html
 apps/web/pages/bxh.html
+apps/web/pages/dat-hang.html
+apps/web/pages/do-luu-niem.html
+apps/web/pages/don-hang.html
 apps/web/pages/game/codechayquiz.html
 apps/web/pages/game/motif-hunt.html
 apps/web/pages/game/puzzle.html
+apps/web/pages/gio-hang.html
 apps/web/pages/hien-vat.html
 apps/web/pages/hocvui.html
 apps/web/pages/lo-trinh.html
 apps/web/pages/login.html
 apps/web/pages/profile.html
+apps/web/pages/quan-ly-do-luu-niem.html
+apps/web/pages/quan-ly-don-hang.html
 apps/web/pages/register.html
 apps/web/pages/tailieu.html
 apps/web/pages/trienlam.html

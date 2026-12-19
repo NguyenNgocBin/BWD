@@ -1,0 +1,729 @@
+.souvenirs {
+    padding-block: calc(76px + clamp(1.75rem, 3.5vw, 2.75rem)) clamp(3rem, 6vw, 4.5rem);
+}
+
+.souvenirs [hidden] {
+    display: none !important;
+}
+
+@media (max-width: 768px) {
+    .souvenirs {
+        padding-top: calc(134px + 1.25rem);
+    }
+}
+
+.souvenirs h1,
+.souvenirs h2,
+.souvenirs h3 {
+    color: var(--gold-soft);
+    font-family: "Newsreader", Georgia, serif;
+    font-weight: 700;
+}
+
+.souvenirs h1 {
+    font-size: clamp(2.1rem, 4.4vw, 3.4rem);
+    line-height: 1.12;
+    margin-block: 0.45rem 0.6rem;
+    letter-spacing: -0.015em;
+}
+
+.souvenir-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 36px;
+    color: var(--text-fade);
+    font-size: 0.92rem;
+    font-weight: 600;
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.souvenir-back:hover {
+    color: var(--gold-soft);
+}
+
+.souvenir-back svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.souvenir-hero {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.25rem 2rem;
+    flex-wrap: wrap;
+    padding-bottom: 1.5rem;
+    margin-bottom: 1.75rem;
+    border-bottom: 1px solid var(--line);
+}
+
+.souvenir-hero-copy {
+    max-width: 64ch;
+}
+
+.souvenir-lead {
+    color: var(--text-muted);
+    font-size: 1rem;
+    line-height: 1.65;
+    max-width: 58ch;
+}
+
+.souvenir-hero-tools {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.souvenirs [role="status"]:not(:empty) {
+    margin-block: 0.85rem;
+    color: var(--text-muted);
+}
+
+.souvenir-sr-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.souvenir-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: 1.1rem;
+    list-style: none;
+}
+
+#souvenir-list {
+    align-items: stretch;
+}
+
+@media (min-width: 1100px) {
+    #souvenir-list {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+}
+
+.souvenir-panel {
+    padding: 1.1rem;
+    background: linear-gradient(180deg, rgba(71, 56, 43, 0.52), rgba(60, 48, 38, 0.96));
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    box-shadow: inset 0 1px 0 rgba(244, 223, 187, 0.08), 0 12px 26px -18px rgba(10, 7, 5, 0.65);
+    overflow-wrap: anywhere;
+}
+
+/* Catalog card: 6-row CSS Grid aligns images, titles, descriptions, prices, status & buttons across all 5 cards. */
+#souvenir-list .souvenir-panel {
+    display: grid;
+    grid-template-rows: auto auto 1fr auto auto auto;
+    align-items: start;
+    justify-items: stretch;
+    height: 100%;
+    padding: 1rem;
+    transition: border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+#souvenir-list .souvenir-panel:hover {
+    border-color: rgba(217, 155, 40, 0.44);
+    box-shadow: inset 0 1px 0 rgba(244, 223, 187, 0.14), 0 18px 34px -20px rgba(10, 7, 5, 0.78);
+}
+
+#souvenir-list .souvenir-panel > * {
+    width: 100%;
+    min-width: 0;
+}
+
+.souvenir-thumb {
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line);
+    background: var(--bg-deep);
+    margin-bottom: 0.9rem;
+    aspect-ratio: 4 / 3;
+}
+
+.souvenir-panel img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    object-position: center;
+    background: var(--bg-deep);
+    border-radius: var(--radius-sm);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#souvenir-list .souvenir-panel:hover img {
+    transform: scale(1.035);
+}
+
+#souvenir-list .souvenir-panel h2 {
+    font-size: 1.2rem;
+    line-height: 1.3;
+    min-height: calc(1.3em * 2);
+}
+
+.souvenir-panel p {
+    color: var(--text-muted);
+    margin-block: 0.35rem 0.75rem;
+}
+
+#souvenir-list .souvenir-panel p {
+    font-size: 0.92rem;
+    line-height: 1.55;
+    margin-block: 0.45rem 0.95rem;
+}
+
+#souvenir-list .souvenir-panel strong {
+    display: block;
+    font-size: 1.12rem;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+}
+
+.souvenir-availability {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: #7ee2c5;
+}
+
+.souvenir-availability::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    flex: none;
+}
+
+#souvenir-list .souvenir-panel .souvenir-availability {
+    width: 100%;
+    margin-block: 0.35rem 0.85rem;
+}
+
+.souvenir-availability[data-available="false"] {
+    color: #ff9e8a;
+}
+
+#souvenir-list .souvenir-panel button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    width: 100%;
+    min-height: 44px;
+    text-align: center;
+    padding: 0.55rem 0.8rem;
+    background: var(--bg-deep);
+    border: 1px solid rgba(217, 155, 40, 0.45);
+    color: var(--gold-soft);
+    font-weight: 650;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.16s ease, opacity 0.2s ease;
+}
+
+#souvenir-list .souvenir-panel button svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex: none;
+}
+
+#souvenir-list .souvenir-panel button:not(:disabled):hover {
+    background: rgba(217, 155, 40, 0.16);
+    border-color: var(--gold);
+    color: var(--text);
+}
+
+#souvenir-list .souvenir-panel button:not(:disabled):active {
+    transform: scale(0.98);
+}
+
+#souvenir-list .souvenir-panel button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    background: rgba(30, 25, 21, 0.45);
+    color: var(--text-fade);
+    border: 1px dashed rgba(216, 195, 163, 0.24);
+}
+
+/* Split layout for Cart, Checkout & Admin */
+.souvenir-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+}
+
+@media (min-width: 900px) {
+    .souvenir-split {
+        grid-template-columns: minmax(0, 1.55fr) minmax(290px, 0.85fr);
+    }
+}
+
+.souvenir-stack {
+    display: grid;
+    gap: 1rem;
+    list-style: none;
+}
+
+.souvenir-cart-item {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 1rem 1.15rem;
+    align-items: center;
+}
+
+.souvenir-cart-item .souvenir-cart-thumb {
+    width: 96px;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: var(--bg-deep);
+}
+
+.souvenir-cart-item .souvenir-cart-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    margin: 0;
+}
+
+.souvenir-cart-body {
+    display: grid;
+    gap: 0.65rem;
+    min-width: 0;
+}
+
+.souvenir-cart-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.souvenir-cart-head h2 {
+    font-size: 1.25rem;
+    line-height: 1.25;
+}
+
+.souvenir-cart-meta {
+    margin: 0 !important;
+    font-size: 0.92rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.souvenir-cart-meta.is-warning {
+    color: #ff9e8a;
+}
+
+.souvenir-remove-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 36px;
+    padding: 0.35rem 0.65rem !important;
+    font-size: 0.85rem !important;
+    color: var(--text-fade) !important;
+    background: transparent !important;
+    border-color: transparent !important;
+}
+
+.souvenir-remove-btn:hover {
+    color: #ff9e8a !important;
+    background: rgba(158, 47, 28, 0.2) !important;
+    border-color: rgba(255, 158, 138, 0.32) !important;
+}
+
+.souvenir-remove-btn svg {
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+@media (max-width: 560px) {
+    .souvenir-cart-item {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .souvenir-cart-item .souvenir-cart-thumb {
+        width: 100%;
+        max-width: 180px;
+    }
+}
+
+.souvenir-summary-card {
+    position: sticky;
+    top: 96px;
+    display: grid;
+    gap: 0.95rem;
+}
+
+.souvenir-summary-card h2 {
+    font-size: 1.35rem;
+    padding-bottom: 0.65rem;
+    border-bottom: 1px solid var(--line);
+}
+
+.souvenir-summary-note {
+    font-size: 0.88rem;
+    color: var(--text-fade);
+    margin: 0 !important;
+}
+
+.souvenir-summary-total {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-size: 1.25rem;
+    color: var(--gold-soft);
+    font-variant-numeric: tabular-nums;
+}
+
+.souvenir-quote-list {
+    list-style: none;
+    display: grid;
+    gap: 0.55rem;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--line);
+}
+
+.souvenir-quote-list li {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-size: 0.94rem;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.souvenir-quote-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin: 0.35rem 0 !important;
+    font-variant-numeric: tabular-nums;
+}
+
+.souvenir-quote-total {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 0.65rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--line);
+    font-size: 1.15rem;
+    color: var(--gold-soft);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Empty & auth states */
+.souvenir-empty {
+    display: grid;
+    justify-items: start;
+    gap: 0.85rem;
+    padding: 1.75rem;
+}
+
+.souvenir-empty h2 {
+    font-size: 1.45rem;
+}
+
+.souvenir-empty p {
+    margin: 0;
+    max-width: 48ch;
+}
+
+/* Order status badges & cards */
+.order-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    width: fit-content;
+    padding: 0.28rem 0.72rem;
+    border-radius: var(--radius-pill);
+    font-size: 0.82rem;
+    font-weight: 700;
+    border: 1px solid var(--line);
+    background: rgba(30, 25, 21, 0.72);
+    color: var(--text-muted);
+}
+
+.order-status-badge::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.order-status-badge[data-status="pending"] {
+    color: #f0b35a;
+    border-color: rgba(240, 179, 90, 0.42);
+}
+
+.order-status-badge[data-status="confirmed"],
+.order-status-badge[data-status="shipping"] {
+    color: #93c8ff;
+    border-color: rgba(147, 200, 255, 0.4);
+}
+
+.order-status-badge[data-status="delivered"] {
+    color: #7ee2c5;
+    border-color: rgba(126, 226, 197, 0.42);
+}
+
+.order-status-badge[data-status="cancelled"],
+.order-status-badge[data-status="returning"],
+.order-status-badge[data-status="returned"] {
+    color: #ff9e8a;
+    border-color: rgba(255, 158, 138, 0.42);
+}
+
+.order-card {
+    display: grid;
+    gap: 0.55rem;
+    transition: border-color 0.2s ease;
+}
+
+.order-card:hover {
+    border-color: rgba(217, 155, 40, 0.45);
+}
+
+.order-card-code {
+    font-family: "Newsreader", Georgia, serif;
+    font-size: 1.12rem;
+    font-weight: 700;
+    color: var(--gold-soft);
+}
+
+.order-card-code:hover {
+    text-decoration: underline;
+}
+
+.order-card-total {
+    font-size: 1.05rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.order-detail-meta {
+    display: grid;
+    gap: 0.3rem;
+    margin-block: 0.85rem 1rem;
+    padding: 0.9rem 1rem;
+    border-radius: var(--radius-sm);
+    background: rgba(30, 25, 21, 0.55);
+    border: 1px solid var(--line);
+}
+
+.order-detail-meta p {
+    margin: 0;
+}
+
+.souvenir-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.25rem;
+}
+
+.souvenir-filter-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+.souvenir-actions:not([hidden]) {
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin-top: 1rem;
+}
+
+.souvenirs button,
+.souvenirs input:not([type="checkbox"]),
+.souvenirs select,
+.souvenirs textarea {
+    font: inherit;
+    color: var(--text);
+    background: var(--bg-deep);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 0.55rem 0.8rem;
+    min-height: 44px;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.souvenirs input:not([type="checkbox"]):hover,
+.souvenirs select:hover,
+.souvenirs textarea:hover {
+    border-color: rgba(217, 155, 40, 0.45);
+}
+
+.souvenirs button[type="submit"] {
+    background: var(--gold);
+    color: var(--bg-deep);
+    border-color: var(--gold);
+    font-weight: 700;
+}
+
+.souvenirs button[type="submit"]:not(:disabled):hover {
+    background: var(--gold-soft);
+    border-color: var(--gold-soft);
+}
+
+.souvenir-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 46px;
+    padding: 0.65rem 1.15rem;
+    border-radius: var(--radius-sm);
+    background: var(--gold);
+    color: var(--bg-deep);
+    font-weight: 700;
+    text-align: center;
+    transition: background-color 0.2s ease, transform 0.16s ease;
+}
+
+.souvenir-primary:hover {
+    background: var(--gold-soft);
+}
+
+.souvenir-primary[hidden] {
+    display: none;
+}
+
+.souvenirs button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.souvenirs :focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 3px;
+}
+
+.souvenir-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.5rem), 1fr));
+    gap: 0.9rem;
+    margin-block: 1rem;
+}
+
+.souvenir-fields label:not([hidden]) {
+    display: grid;
+    gap: 0.35rem;
+    font-size: 0.92rem;
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+.souvenir-fields input,
+.souvenir-fields textarea {
+    width: 100%;
+}
+
+.souvenir-wide {
+    grid-column: 1 / -1;
+}
+
+.souvenir-checkbox {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 36px;
+    color: var(--text-muted);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.souvenir-checkbox input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--gold);
+}
+
+#souvenir-inventory {
+    margin-top: 1.75rem;
+}
+
+#souvenir-inventory h2 {
+    margin-bottom: 0.9rem;
+}
+
+.souvenir-admin-card {
+    display: grid;
+    gap: 0.75rem;
+    align-content: start;
+}
+
+.souvenir-admin-head {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: 0.85rem;
+    align-items: center;
+}
+
+.souvenir-admin-head img {
+    width: 72px;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line);
+    margin: 0;
+}
+
+.souvenir-admin-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 0.65rem;
+    align-items: center;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+#souvenir-inventory input {
+    display: block;
+    width: 7.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .souvenir-panel img,
+    #souvenir-list .souvenir-panel,
+    #souvenir-list .souvenir-panel button {
+        transition-duration: 0.001ms !important;
+        transform: none !important;
+    }
+}

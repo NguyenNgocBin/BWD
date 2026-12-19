@@ -21,12 +21,19 @@ from museum_api.infrastructure.database.bootstrap import AUTH_SCHEMA_PATH, initi
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--auth-only", action="store_true", help="Update an existing users database.")
+    parser.add_argument(
+        "--seed-souvenirs",
+        action="store_true",
+        help="Seed sample souvenir products from scripts/seed_souvenirs.sql after applying the schema.",
+    )
     args = parser.parse_args()
     load_dotenv(BASE_DIR / ".env")
     if args.auth_only:
         initialize_database(AUTH_SCHEMA_PATH)
     else:
         initialize_database()
+        if args.seed_souvenirs:
+            initialize_database(Path(__file__).with_name("seed_souvenirs.sql"))
     print("Khởi tạo database thành công.")
     return 0
 

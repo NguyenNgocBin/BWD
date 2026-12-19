@@ -69,6 +69,9 @@
         button.addEventListener("click", async () => {
             button.disabled = true;
             try {
+                const returnTo = new URLSearchParams(window.location.search).get("return");
+                if (returnTo === "souvenir-checkout") sessionStorage.setItem("bwd:checkout-after-google", "1");
+                else sessionStorage.removeItem("bwd:checkout-after-google");
                 await auth.startGoogle({ remember: form.remember.checked });
             } catch (error) {
                 setMessage(error.message, false);
@@ -123,7 +126,8 @@
             try {
                 await login(email, password);
                 setMessage("Đăng nhập thành công", true);
-                window.location.href = "./profile.html";
+                const returnTo = new URLSearchParams(window.location.search).get("return");
+                window.location.href = returnTo === "souvenir-checkout" ? "./dat-hang.html" : "./profile.html";
             } catch (error) {
                 setMessage(error.message || "Không đăng nhập được, vui lòng thử lại", false);
             } finally {

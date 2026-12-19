@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Quản lý đồ lưu niệm | Đông Sơn</title>
+    <link rel="stylesheet" href="../styles/base/base.css">
+    <link rel="stylesheet" href="../styles/base/layout.css">
+    <link rel="stylesheet" href="../styles/components/souvenir-lucian.css?v=souvenir-ui-2">
+    <link rel="stylesheet" href="../styles/pages/souvenirs.css?v=souvenir-ui-2">
+    <script defer src="../scripts/shared/auth-ui.js"></script>
+    <script defer src="../scripts/shared/souvenir-ui.js?v=souvenir-ui-2"></script>
+    <script defer src="../scripts/features/souvenir-admin.js?v=souvenir-ui-2"></script>
+</head>
+<body>
+    <header class="header">
+        <div class="nav container">
+            <a class="logo" href="../index.html" aria-label="Về trang chủ Đông Sơn">
+                <span class="logo-text">Đông Sơn</span>
+            </a>
+            <nav class="menu" id="menu" aria-label="Menu chính">
+                <a href="../index.html" class="menu-link">Trang chủ</a>
+                <a href="./hocvui.html" class="menu-link">Học vui</a>
+                <a href="./trienlam.html" class="menu-link">Triển lãm</a>
+                <a href="./do-luu-niem.html" class="menu-link">Đồ lưu niệm</a>
+                <a href="./trochoi.html" class="menu-link">Trò chơi</a>
+                <a href="./bxh.html" class="menu-link">Xếp hạng</a>
+                <a href="./profile.html" class="menu-link active">Cá nhân</a>
+                <a href="./tailieu.html" class="menu-link">Tài liệu</a>
+                <a href="./Map.html" class="menu-link">Bản đồ</a>
+            </nav>
+            <div class="nav-action">
+                <a class="btn-login" href="./login.html">Đăng nhập</a>
+            </div>
+        </div>
+    </header>
+    <main class="container souvenirs">
+        <div class="souvenir-hero">
+            <div class="souvenir-hero-copy">
+                <a class="souvenir-back" href="./profile.html">
+                    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 5 7.5 10l5 5"/></svg>
+                    Cá nhân
+                </a>
+                <h1>Quản lý đồ lưu niệm</h1>
+                <p class="souvenir-lead">Thêm mới, cập nhật giá bán, ẩn/hiện danh mục và điều chỉnh số lượng tồn kho.</p>
+            </div>
+        </div>
+        <p id="souvenir-admin-status" role="status">Đang tải sản phẩm…</p>
+        <form class="souvenir-panel" id="souvenir-form" aria-labelledby="souvenir-form-title" hidden>
+            <h2 id="souvenir-form-title">Thêm sản phẩm</h2>
+            <div class="souvenir-fields">
+                <label>Tên <input name="name" maxlength="150" required></label>
+                <label>Giá (₫) <input name="price_vnd" type="number" min="0" max="1000000000000" required></label>
+                <label>Đường dẫn ảnh <input name="image_url" maxlength="500" placeholder="/assets/images/…" required></label>
+                <label id="souvenir-initial-stock">Tồn kho ban đầu
+                    <input name="stock_quantity" type="number" min="0" max="2147483647" value="0" required>
+                </label>
+                <label class="souvenir-wide">Mô tả <textarea name="description" maxlength="2000" rows="3"></textarea></label>
+            </div>
+            <label class="souvenir-checkbox"><input name="is_active" type="checkbox" checked> Hiển thị trong danh mục</label>
+            <div class="souvenir-actions">
+                <button type="submit">Lưu sản phẩm</button>
+                <button type="button" id="souvenir-cancel-edit" hidden>Hủy sửa</button>
+            </div>
+        </form>
+        <!-- Form dùng chung cho thêm và sửa. Tồn kho ban đầu chỉ gửi khi thêm sản phẩm. -->
+        <section id="souvenir-inventory" aria-labelledby="souvenir-inventory-title" hidden>
+            <h2 id="souvenir-inventory-title">Danh sách sản phẩm</h2>
+            <ul id="souvenir-admin-list" class="souvenir-grid"></ul>
+        </section>
+        <!-- JavaScript hiện danh sách và thao tác quản trị sau khi API xác nhận quyền. -->
+    </main>
+</body>
+</html>

@@ -58,8 +58,12 @@
 
     let pendingAvatar = null;
     const manageArtifactsLink = document.getElementById("manage-artifacts-link");
+    const manageSouvenirsLink = document.getElementById("manage-souvenirs-link");
+    const manageOrdersLink = document.getElementById("manage-orders-link");
 
     async function updateArtifactAccess(user) {
+        manageSouvenirsLink.hidden = user?.is_admin !== true;
+        manageOrdersLink.hidden = user?.is_admin !== true;
         manageArtifactsLink.hidden = user?.is_admin !== true;
         if (!user || user.is_admin === true) return;
 
@@ -456,6 +460,12 @@
             return;
         }
 
+        if (new URLSearchParams(location.search).get("google") === "google_ok"
+            && sessionStorage.getItem("bwd:checkout-after-google") === "1") {
+            sessionStorage.removeItem("bwd:checkout-after-google");
+            window.location.replace("./dat-hang.html");
+            return;
+        }
         renderUser(user);
         const notice = auth.googleNotice();
         if (notice.message) accountStatus.textContent = notice.message;

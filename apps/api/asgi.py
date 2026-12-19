@@ -20,6 +20,8 @@ from museum_api.modules.games.routes import game_session_router
 from museum_api.modules.leaderboard.routes import leaderboard_router
 from museum_api.modules.progression.routes import progression_router
 from museum_api.modules.artifacts.routes import register_artifact_routes
+from museum_api.modules.orders.routes import register_order_routes
+from museum_api.modules.souvenirs import routes as souvenir_routes
 
 
 
@@ -47,6 +49,7 @@ def create_asgi_app(auth_settings=None, *, runtime_settings=None):
     if auth_settings is None and runtime_settings.app_env == "production":
         signing_key()
     application = FastAPI(title="Đông Sơn API", debug=runtime_settings.debug, redirect_slashes=False)
+    application.state.souvenir_shipping_fee_vnd = runtime_settings.souvenir_shipping_fee_vnd
     application.state.auth_settings = settings
     application.state.google_client = create_client(settings)
 
@@ -91,6 +94,9 @@ def create_asgi_app(auth_settings=None, *, runtime_settings=None):
     application.include_router(system_router)
 
     register_artifact_routes(application)
+    register_order_routes(application)
+    application.include_router(souvenir_routes.public_router)
+    application.include_router(souvenir_routes.admin_router)
     return application
 
 

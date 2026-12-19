@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Quản lý đơn hàng | Đông Sơn</title>
+    <link rel="stylesheet" href="../styles/base/base.css">
+    <link rel="stylesheet" href="../styles/base/layout.css">
+    <link rel="stylesheet" href="../styles/components/souvenir-lucian.css?v=souvenir-ui-2">
+    <link rel="stylesheet" href="../styles/pages/souvenirs.css?v=souvenir-ui-2">
+    <script defer src="../scripts/shared/auth-ui.js"></script>
+    <script defer src="../scripts/shared/souvenir-ui.js?v=souvenir-ui-2"></script>
+    <script defer src="../scripts/shared/souvenir-orders.js?v=souvenir-ui-2"></script>
+    <script defer src="../scripts/features/souvenir-order-page.js?v=souvenir-ui-2"></script>
+</head>
+<body>
+    <header class="header">
+        <div class="nav container">
+            <a class="logo" href="../index.html" aria-label="Về trang chủ Đông Sơn">
+                <span class="logo-text">Đông Sơn</span>
+            </a>
+            <nav class="menu" id="menu" aria-label="Menu chính">
+                <a href="../index.html" class="menu-link">Trang chủ</a>
+                <a href="./hocvui.html" class="menu-link">Học vui</a>
+                <a href="./trienlam.html" class="menu-link">Triển lãm</a>
+                <a href="./do-luu-niem.html" class="menu-link">Đồ lưu niệm</a>
+                <a href="./trochoi.html" class="menu-link">Trò chơi</a>
+                <a href="./bxh.html" class="menu-link">Xếp hạng</a>
+                <a href="./profile.html" class="menu-link active">Cá nhân</a>
+                <a href="./tailieu.html" class="menu-link">Tài liệu</a>
+                <a href="./Map.html" class="menu-link">Bản đồ</a>
+            </nav>
+            <div class="nav-action">
+                <a class="btn-login" href="./login.html">Đăng nhập</a>
+            </div>
+        </div>
+    </header>
+    <main class="container souvenirs" data-orders-admin>
+        <div class="souvenir-hero">
+            <div class="souvenir-hero-copy">
+                <a class="souvenir-back" href="./profile.html">
+                    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 5 7.5 10l5 5"/></svg>
+                    Cá nhân
+                </a>
+                <h1>Quản lý đơn hàng</h1>
+                <p class="souvenir-lead">Xác nhận đơn COD, cập nhật mã vận đơn, ghi nhận giao thành công hoặc hoàn kho khi trả hàng.</p>
+            </div>
+        </div>
+        <div class="souvenir-toolbar">
+            <label class="souvenir-filter-label">Trạng thái <select id="orders-filter"><option value="">Tất cả</option></select></label>
+        </div>
+        <p id="orders-status" role="status">Đang tải đơn hàng…</p>
+        <a class="souvenir-primary" href="./login.html" id="orders-login" hidden>Đăng nhập</a>
+        <section id="order-detail" class="souvenir-panel" aria-label="Chi tiết đơn hàng" hidden></section>
+        <ul id="orders-list" class="souvenir-grid"></ul>
+        <nav id="orders-pagination" class="souvenir-actions" aria-label="Phân trang đơn hàng" hidden>
+            <button type="button" id="orders-prev">Trang trước</button>
+            <span id="orders-page" aria-live="polite"></span>
+            <button type="button" id="orders-next">Trang sau</button>
+        </nav>
+    </main>
+</body>
+</html>
